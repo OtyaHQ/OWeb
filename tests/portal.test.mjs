@@ -8,8 +8,8 @@ test("publishes machine-readable Engine discovery without claiming a released in
   const descriptor = JSON.parse(await readFile(discoveryPath, "utf8"));
   assert.equal(descriptor.product.repository, "https://github.com/OtyaHQ/Otya");
   assert.equal(descriptor.distribution.releases_page, "https://github.com/OtyaHQ/Otya/releases");
-  assert.equal(descriptor.current_status.public_binary_release, false);
-  assert.equal(descriptor.current_status.signed_engine_installer, false);
+  assert.equal(descriptor.distribution.releases_list_api, "https://api.github.com/repos/OtyaHQ/Otya/releases");
+  assert.equal(descriptor.release_status_policy.source_of_truth, "The public GitHub Releases API");
   assert.equal(descriptor.runtime_ownership.hosted_by_otya, false);
 });
 
@@ -19,4 +19,6 @@ test("OWeb homepage points to the shared Opoint web client and Engine release di
   assert.match(source, /https:\/\/github\.com\/OtyaHQ\/Otya\/releases/);
   assert.match(source, /\.well-known\/otya-engine\.json/);
   assert.match(source, /Cloudflare tokens and other provider credentials must never be placed in browser JavaScript/);
+  assert.match(source, /api.github.com\/repos\/OtyaHQ\/Otya\/releases/);
+  assert.match(source, /browser_download_url/);
 });
