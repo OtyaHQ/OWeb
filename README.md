@@ -97,3 +97,8 @@ It does **not** yet implement:
 - customer provisioning, database migrations, Engine installation or customer hosting.
 
 Do not present a configuration field or a static status message as a verified live provider connection. Do not put privileged credentials in this repository or its public build output.
+
+
+## Engine downloads and AI discovery
+
+The public Otya portal also publishes the machine-readable Engine discovery descriptor at /.well-known/otya-engine.json. It queries GitHub Releases for actual published assets and links to their browser_download_url values; it does not invent an Engine download or host customer workloads.
