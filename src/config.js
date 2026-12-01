@@ -1,5 +1,6 @@
 const MAX_NAME_LENGTH = 120;
 const MAX_TAGLINE_LENGTH = 180;
+const SITE_MODES = new Set(["otya_portal", "opoint_workspace"]);
 
 function isLocalHost(hostname) {
   return hostname === "localhost"
@@ -46,9 +47,20 @@ export function readPublicConfig(windowObject = globalThis.window) {
     throw new TypeError("OWEB_CONFIG must be a plain object.");
   }
 
+  const siteMode = raw.siteMode ?? "otya_portal";
+  if (typeof siteMode !== "string" || !SITE_MODES.has(siteMode)) {
+    throw new TypeError("siteMode must be either otya_portal or opoint_workspace.");
+  }
+
+  const defaultName = siteMode === "otya_portal" ? "Otya" : "Opoint Web";
+  const defaultTagline = siteMode === "otya_portal"
+    ? "Independent software. Your infrastructure. Your control."
+    : "Use your Opoint business workspace from a browser.";
+
   return Object.freeze({
-    productName: cleanText(raw.productName, "Opoint Web", MAX_NAME_LENGTH, "productName"),
-    tagline: cleanText(raw.tagline, "Access your Opoint workspace from a browser.", MAX_TAGLINE_LENGTH, "tagline"),
+    siteMode,
+    productName: cleanText(raw.productName, defaultName, MAX_NAME_LENGTH, "productName"),
+    tagline: cleanText(raw.tagline, defaultTagline, MAX_TAGLINE_LENGTH, "tagline"),
     opointApiBaseUrl: parsePublicUrl(raw.opointApiBaseUrl, "opointApiBaseUrl")
   });
 }
