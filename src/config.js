@@ -7,7 +7,7 @@ function isLocalHost(hostname) {
     || hostname === "[::1]";
 }
 
-function parsePublicUrl(value, fieldName, { allowPath = true } = {}) {
+function parsePublicUrl(value, fieldName) {
   if (typeof value !== "string" || value.trim() === "") return "";
 
   let parsed;
@@ -24,12 +24,8 @@ function parsePublicUrl(value, fieldName, { allowPath = true } = {}) {
   if (parsed.username || parsed.password || parsed.search || parsed.hash) {
     throw new TypeError(fieldName + " must not contain credentials, a query string or a fragment.");
   }
-  if (!allowPath && parsed.pathname !== "/") {
-    throw new TypeError(fieldName + " must be an origin without a path.");
-  }
 
-  const path = allowPath ? parsed.pathname.replace(/\/+$/, "") : "";
-  return parsed.origin + path;
+  return parsed.origin + parsed.pathname.replace(/\/+$/, "");
 }
 
 function cleanText(value, fallback, maxLength, fieldName) {
@@ -51,9 +47,8 @@ export function readPublicConfig(windowObject = globalThis.window) {
   }
 
   return Object.freeze({
-    businessName: cleanText(raw.businessName, "Your business", MAX_NAME_LENGTH, "businessName"),
-    tagline: cleanText(raw.tagline, "Your business website, connected to Opoint.", MAX_TAGLINE_LENGTH, "tagline"),
-    opointWorkspaceUrl: parsePublicUrl(raw.opointWorkspaceUrl, "opointWorkspaceUrl"),
+    productName: cleanText(raw.productName, "Opoint Web", MAX_NAME_LENGTH, "productName"),
+    tagline: cleanText(raw.tagline, "Access your Opoint workspace from a browser.", MAX_TAGLINE_LENGTH, "tagline"),
     opointApiBaseUrl: parsePublicUrl(raw.opointApiBaseUrl, "opointApiBaseUrl")
   });
 }
