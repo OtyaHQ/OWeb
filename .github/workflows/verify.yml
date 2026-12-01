@@ -1,0 +1,27 @@
+name: OWeb verification
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: npm run check
+      - name: Run configuration tests
+        run: npm test
+      - name: Build the static website
+        run: npm run build
+      - name: Verify deployment package contents
+        run: test -f dist/index.html && test -f dist/oweb.config.js && test -f dist/src/main.js
