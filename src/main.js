@@ -7,22 +7,15 @@ function element(tag, className, text) {
   return node;
 }
 
-function link(href, label, className) {
-  const anchor = element("a", className, label);
-  anchor.href = href;
-  anchor.rel = "noopener noreferrer";
-  return anchor;
-}
-
 function renderError(root, error) {
   root.replaceChildren();
   const main = element("main", "page-shell");
   const card = element("section", "panel");
   card.append(
-    element("p", "eyebrow", "OWeb configuration"),
-    element("h1", "", "This website needs a valid configuration"),
+    element("p", "eyebrow", "OWEB CONFIGURATION"),
+    element("h1", "", "This OWeb installation needs valid configuration"),
     element("p", "body-copy", error instanceof Error ? error.message : "The public configuration could not be loaded."),
-    element("p", "helper-copy", "Review oweb.config.js. Keep all passwords, database credentials and private API tokens out of this file.")
+    element("p", "helper-copy", "Review oweb.config.js. Keep passwords, database credentials and private API tokens out of this file.")
   );
   main.append(card);
   root.append(main);
@@ -35,42 +28,39 @@ function render(root, config) {
   const brand = element("a", "brand", "OWeb");
   brand.href = "#main";
   brand.setAttribute("aria-label", "OWeb home");
-  header.append(brand, element("span", "header-note", "A companion to Opoint"));
+  header.append(brand, element("span", "header-note", "Opoint in your browser"));
 
   const main = element("main", "page-shell");
   main.id = "main";
 
   const hero = element("section", "hero");
-  const badge = element("span", "eyebrow", "BUSINESS WEBSITE");
-  const title = element("h1", "", config.businessName);
-  const tagline = element("p", "hero-copy", config.tagline);
-  hero.append(badge, title, tagline);
+  hero.append(
+    element("span", "eyebrow", "OPOINT FOR YOUR COMPUTER"),
+    element("h1", "", config.productName),
+    element("p", "hero-copy", config.tagline)
+  );
 
   const panel = element("section", "panel");
   panel.append(
     element("p", "eyebrow", "YOUR OPOINT INSTALLATION"),
     element("h2", "", "One business. One connected workspace."),
-    element("p", "body-copy", "OWeb is designed to work with your own Opoint installation. Opoint remains responsible for business data, staff access and financial operations.")
+    element("p", "body-copy", "Use OWeb to access your own Opoint installation from a browser. Opoint remains responsible for business data, staff access and financial operations.")
   );
 
-  const actions = element("div", "actions");
-  if (config.opointWorkspaceUrl) {
-    actions.append(link(config.opointWorkspaceUrl, "Open Opoint workspace", "primary-link"));
-  } else {
-    actions.append(element("span", "status-pill", "Opoint workspace URL not configured"));
-  }
-  panel.append(actions);
+  const status = config.opointApiBaseUrl
+    ? "Opoint API address configured — connection and authentication not yet verified."
+    : "Opoint API address not configured.";
+  panel.append(element("span", "status-pill", status));
 
-  const connection = element("p", "helper-copy");
-  connection.textContent = config.opointApiBaseUrl
-    ? "An Opoint API address is configured. Live website data is not connected until the versioned Opoint website API and session integration are enabled."
-    : "The Opoint API address is not configured yet. Add the public base URL after the matching Opoint installation and website API are ready.";
-  panel.append(connection);
+  const detail = config.opointApiBaseUrl
+    ? "The API address is public configuration only. Live workspace access stays disabled until the customer-hosted Opoint session bridge, API compatibility check and browser security controls are implemented."
+    : "Set the public API base URL for this customer's Opoint installation after its API and secure browser session are ready.";
+  panel.append(element("p", "helper-copy", detail));
 
   const footer = element("footer", "site-footer");
   footer.append(
-    element("span", "", "Powered by Opoint"),
-    element("span", "", "Installed and operated by the business")
+    element("span", "", "Customer-operated installation"),
+    element("span", "", "No shared Otya hosting")
   );
 
   main.append(hero, panel);
