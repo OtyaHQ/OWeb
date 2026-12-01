@@ -9,5 +9,6 @@ await mkdir(output, { recursive: true });
 await cp(resolve(root, "index.html"), resolve(output, "index.html"));
 await cp(resolve(root, "oweb.config.js"), resolve(output, "oweb.config.js"));
 await cp(resolve(root, "src"), resolve(output, "src"), { recursive: true });
+await cp(resolve(root, "public"), output, { recursive: true });
 
-console.log("OWeb static package built at dist/. No cloud resources were created.");
+console.log("OWeb static package built at dist/. Public discovery metadata is included; no cloud resources were created.");
