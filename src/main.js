@@ -70,6 +70,74 @@ function renderError(root, error) {
   root.append(main);
 }
 
+function appendEngineReleaseDiscovery(section) {
+  const panel = element("div", "release-discovery");
+  panel.append(
+    element("h3", "", "Published Engine downloads"),
+    element("p", "release-status", "Checking GitHub Releases…")
+  );
+  section.append(panel);
+
+  const load = async () => {
+    try {
+      const response = await fetch("https://api.github.com/repos/OtyaHQ/Otya/releases?per_page=10", {
+        headers: { Accept: "application/vnd.github+json" }
+      });
+      if (!response.ok) throw new Error("GitHub release metadata request failed.");
+      const releases = await response.json();
+      const release = Array.isArray(releases)
+        ? releases.find((item) => !item.draft && Array.isArray(item.assets) && item.assets.length > 0)
+        : null;
+
+      if (!release) {
+        panel.replaceChildren(
+          element("h3", "", "Published Engine downloads"),
+          element("p", "release-status", "No downloadable Engine release is currently published."),
+          link("https://github.com/OtyaHQ/Otya/releases", "Check GitHub Releases", "text-link")
+        );
+        return;
+      }
+
+      const releaseUrl = new URL(release.html_url);
+      if (releaseUrl.protocol !== "https:" || releaseUrl.hostname !== "github.com" ||
+          !releaseUrl.pathname.startsWith("/OtyaHQ/Otya/releases/")) {
+        throw new Error("Unexpected release URL.");
+      }
+
+      const links = element("ul", "release-assets");
+      for (const asset of release.assets) {
+        if (!asset || typeof asset.name !== "string" || typeof asset.browser_download_url !== "string") continue;
+        let assetUrl;
+        try {
+          assetUrl = new URL(asset.browser_download_url);
+        } catch {
+          continue;
+        }
+        if (assetUrl.protocol !== "https:" || assetUrl.hostname !== "github.com" ||
+            !assetUrl.pathname.startsWith("/OtyaHQ/Otya/releases/download/")) continue;
+        const item = element("li", "release-asset");
+        item.append(link(assetUrl.href, asset.name, "text-link"));
+        links.append(item);
+      }
+
+      const heading = element("p", "release-status",
+        (release.name || release.tag_name) + (release.prerelease ? " · prerelease" : ""));
+      panel.replaceChildren(element("h3", "", "Published Engine downloads"), heading);
+      if (links.children.length) panel.append(links);
+      else panel.append(element("p", "release-status", "The latest published release has no verified downloadable assets."));
+      panel.append(link(releaseUrl.href, "Open release notes", "text-link"));
+    } catch {
+      panel.replaceChildren(
+        element("h3", "", "Published Engine downloads"),
+        element("p", "release-status", "Release information is temporarily unavailable. GitHub Releases is the authoritative download page."),
+        link("https://github.com/OtyaHQ/Otya/releases", "Open GitHub Releases", "text-link")
+      );
+    }
+  };
+
+  void load();
+}
+
 function renderPortal(root, config) {
   root.replaceChildren();
   const header = makeHeader("Otya", "The Otya web portal", [
@@ -145,6 +213,7 @@ function renderPortal(root, config) {
       }
     ]
   );
+  appendEngineReleaseDiscovery(engineSection);
 
   const developerSection = makeSection(
     "developers",
