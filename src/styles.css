@@ -249,3 +249,15 @@ h1 {
   .feature-card { min-height: 0; }
   .site-footer { flex-direction: column; }
 }
+
+.release-discovery {
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid #dfe6ef;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.92);
+}
+.release-discovery h3 { margin-top: 0; }
+.release-status { color: #61728a; font-size: 0.92rem; line-height: 1.6; }
+.release-assets { display: grid; gap: 0.55rem; padding-left: 1.2rem; }
+.release-asset { overflow-wrap: anywhere; }
