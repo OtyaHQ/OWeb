@@ -7,71 +7,248 @@ function element(tag, className, text) {
   return node;
 }
 
-function renderError(root, error) {
-  root.replaceChildren();
-  const main = element("main", "page-shell");
-  const card = element("section", "panel");
-  card.append(
-    element("p", "eyebrow", "OWEB CONFIGURATION"),
-    element("h1", "", "This OWeb installation needs valid configuration"),
-    element("p", "body-copy", error instanceof Error ? error.message : "The public configuration could not be loaded."),
-    element("p", "helper-copy", "Review oweb.config.js. Keep passwords, database credentials and private API tokens out of this file.")
+function link(label, href, className = "text-link", external = false) {
+  const node = element("a", className, label);
+  node.href = href;
+  if (external) {
+    node.target = "_blank";
+    node.rel = "noopener noreferrer";
+  }
+  return node;
+}
+
+function addLinks(container, items) {
+  const actions = element("div", "actions");
+  for (const item of items) {
+    actions.append(link(item.label, item.href, item.className, item.external));
+  }
+  container.append(actions);
+}
+
+function card({ eyebrow, title, copy, links = [], status }) {
+  const node = element("article", "feature-card");
+  node.append(
+    element("p", "eyebrow", eyebrow),
+    element("h3", "", title),
+    element("p", "body-copy", copy)
   );
-  main.append(card);
-  root.append(main);
+  if (status) node.append(element("p", "status-note", status));
+  if (links.length) addLinks(node, links);
+  return node;
+}
+
+function section(id, eyebrow, title, description) {
+  const node = element("section", "content-section");
+  node.id = id;
+  node.append(
+    element("p", "eyebrow", eyebrow),
+    element("h2", "", title),
+    element("p", "section-copy", description)
+  );
+  return node;
 }
 
 function render(root, config) {
   root.replaceChildren();
 
   const header = element("header", "site-header");
-  const brand = element("a", "brand", "OWeb");
-  brand.href = "#main";
-  brand.setAttribute("aria-label", "OWeb home");
-  header.append(brand, element("span", "header-note", "Opoint in your browser"));
+  const brand = link("OTYA", "#top", "brand");
+  brand.setAttribute("aria-label", "Otya home");
+  const nav = element("nav", "site-nav");
+  nav.setAttribute("aria-label", "Main navigation");
+  for (const item of [
+    ["Products", "#products"],
+    ["Engine", "#engine"],
+    ["Developers", "#developers"],
+    ["Owner console", "#owner-console"]
+  ]) nav.append(link(item[0], item[1], "nav-link"));
+  header.append(brand, nav);
 
   const main = element("main", "page-shell");
   main.id = "main";
 
   const hero = element("section", "hero");
+  hero.id = "top";
   hero.append(
-    element("span", "eyebrow", "OPOINT FOR YOUR COMPUTER"),
-    element("h1", "", config.productName),
-    element("p", "hero-copy", config.tagline)
+    element("p", "eyebrow", "THE OTYA ECOSYSTEM"),
+    element("h1", "", "Build software. Run it your way."),
+    element(
+      "p",
+      "hero-copy",
+      "Otya builds independent software and the Engine foundation behind it. Choose Opoint on Android or in your browser, or build and operate your own applications on infrastructure you control."
+    )
   );
+  addLinks(hero, [
+    {
+      label: "Explore Opoint",
+      href: "https://opoint.otya.site/",
+      className: "primary-link",
+      external: true
+    },
+    {
+      label: "Explore Otya Engine",
+      href: "#engine",
+      className: "secondary-link"
+    }
+  ]);
 
-  const panel = element("section", "panel");
-  panel.append(
-    element("p", "eyebrow", "YOUR OPOINT INSTALLATION"),
-    element("h2", "", "One business. One connected workspace."),
-    element("p", "body-copy", "Use OWeb to access your own Opoint installation from a browser. Opoint remains responsible for business data, staff access and financial operations.")
+  const products = section(
+    "products",
+    "PRODUCTS",
+    "One Opoint platform. Two ways to use it.",
+    "Opoint is one business application. The Android app and OWeb browser experience connect to the same versioned Opoint API and business rules. OWeb is also the official public website and web portal for the Otya ecosystem."
   );
+  const productGrid = element("div", "card-grid");
+  productGrid.append(
+    card({
+      eyebrow: "BUSINESS PLATFORM",
+      title: config.productName || "Opoint",
+      copy: "Manage business operations through the Opoint Android application or OWeb in a browser. The server remains authoritative for company access, inventory, transactions and financial records.",
+      links: [
+        {
+          label: "Open Opoint Web",
+          href: "https://opoint.otya.site/",
+          className: "text-link",
+          external: true
+        }
+      ],
+      status: "Android and browser are clients of the same Opoint platform."
+    }),
+    card({
+      eyebrow: "OFFICIAL WEB PORTAL",
+      title: "OWeb",
+      copy: "The public Otya website, product information, Engine downloads, developer resources and protected owner tools live in the OWeb web experience. Customer OWeb installations can connect to their own Opoint API.",
+      links: [
+        { label: "Read the OWeb project", href: "https://github.com/OtyaHQ/OWeb", external: true }
+      ]
+    })
+  );
+  products.append(productGrid);
 
-  const status = config.opointApiBaseUrl
-    ? "Opoint API address configured — connection and authentication not yet verified."
-    : "Opoint API address not configured.";
-  panel.append(element("span", "status-pill", status));
+  const engine = section(
+    "engine",
+    "OTYA ENGINE",
+    "A headless Engine, distributed as software.",
+    "Otya Engine does not need a separate hosted app. GitHub stores the source and, when published, the versioned release packages. Operators install the package on their own computer, local server or infrastructure."
+  );
+  const engineGrid = element("div", "card-grid");
+  engineGrid.append(
+    card({
+      eyebrow: "SOURCE CODE",
+      title: "Inspect and build",
+      copy: "The Engine repository contains the Rust workspace, CLI, adapters, tests and architecture documentation. The current implementation is experimental; a complete product installer and offline Opoint profile are still being built.",
+      links: [
+        {
+          label: "View Engine source",
+          href: "https://github.com/OtyaHQ/Otya",
+          className: "primary-link",
+          external: true
+        }
+      ]
+    }),
+    card({
+      eyebrow: "PUBLIC RELEASES",
+      title: "Download Engine packages",
+      copy: "Release assets will be published on GitHub with version information, checksums and build provenance. OWeb links to those assets; it does not host or run a shared Engine service.",
+      links: [
+        {
+          label: "View GitHub Releases",
+          href: "https://github.com/OtyaHQ/Otya/releases",
+          className: "primary-link",
+          external: true
+        },
+        {
+          label: "Machine-readable Engine discovery",
+          href: "/.well-known/otya-engine.json",
+          className: "secondary-link"
+        }
+      ],
+      status: "No public binary Engine release has been published yet."
+    })
+  );
+  engine.append(engineGrid);
 
-  const detail = config.opointApiBaseUrl
-    ? "The API address is public configuration only. Live workspace access stays disabled until the customer-hosted Opoint session bridge, API compatibility check and browser security controls are implemented."
-    : "Set the public API base URL for this customer's Opoint installation after its API and secure browser session are ready.";
-  panel.append(element("p", "helper-copy", detail));
+  const developers = section(
+    "developers",
+    "BUILD ON OTYA",
+    "Tools for developers and AI agents.",
+    "Developers should be able to inspect the source, read stable contracts, discover release assets and use optional integrations without depending on an Otya-hosted runtime."
+  );
+  const developerGrid = element("div", "card-grid");
+  developerGrid.append(
+    card({
+      eyebrow: "DEVELOPER RESOURCES",
+      title: "SDKs, APIs and examples",
+      copy: "Start with the Engine repository and its docs. Compatibility, platform support and provider capabilities must be checked against the exact release and distribution manifest.",
+      links: [
+        {
+          label: "Engine documentation",
+          href: "https://github.com/OtyaHQ/Otya/tree/main/docs",
+          external: true
+        },
+        {
+          label: "Otya developer hub",
+          href: "https://github.com/OtyaHQ/OHub",
+          external: true
+        }
+      ]
+    }),
+    card({
+      eyebrow: "AI INTEGRATION",
+      title: "MCP and tool access",
+      copy: "MCP is planned as an optional integration. Engine operator tools and Opoint business tools will be separate, permission-scoped services. AI tools will use approved APIs, never direct database access or unrestricted provider credentials.",
+      links: [
+        {
+          label: "MCP architecture",
+          href: "https://github.com/OtyaHQ/Otya/blob/main/docs/MCP_ARCHITECTURE.md",
+          external: true
+        }
+      ],
+      status: "MCP servers are not yet published."
+    })
+  );
+  developers.append(developerGrid);
+
+  const consoleSection = section(
+    "owner-console",
+    "OWNER OPERATIONS",
+    "Otya owner console",
+    "The protected console is intended for authorized Otya operators to manage Otya-owned projects and provider connections, including the Otya Cloudflare account. It is not a customer-hosting dashboard and does not grant Opoint businesses access to Otya infrastructure."
+  );
+  const consolePanel = element("div", "console-panel");
+  consolePanel.append(
+    element("h3", "", "Protected access is not enabled in this static site build."),
+    element(
+      "p",
+      "body-copy",
+      "The console must be backed by a server-side control API with explicit owner authorization. Cloudflare tokens and other provider credentials must never be placed in browser JavaScript, public configuration or page source."
+    ),
+    element(
+      "p",
+      "status-note",
+      "The current page does not perform Cloudflare account actions or authenticate console users."
+    )
+  );
+  consoleSection.append(consolePanel);
 
   const footer = element("footer", "site-footer");
   footer.append(
-    element("span", "", "Customer-operated installation"),
-    element("span", "", "No shared Otya hosting")
+    element("span", "", "Otya — software for independently operated systems."),
+    link("Source code", "https://github.com/OtyaHQ/Otya", "footer-link", true)
   );
 
-  main.append(hero, panel);
+  main.append(hero, products, engine, developers, consoleSection);
   root.append(header, main, footer);
 }
 
 const root = document.getElementById("app");
 if (!root) throw new Error("OWeb root element was not found.");
 
+// Public pages must stay available even if optional customer workspace config is invalid.
+let publicConfig = { productName: "Opoint", tagline: "" };
 try {
-  render(root, readPublicConfig());
-} catch (error) {
-  renderError(root, error);
+  publicConfig = readPublicConfig();
+} catch {
+  // Keep the public Otya portal available; workspace-specific configuration is separate.
 }
+render(root, publicConfig);
