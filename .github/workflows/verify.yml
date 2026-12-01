@@ -24,4 +24,4 @@ jobs:
       - name: Build the static website
         run: npm run build
       - name: Verify deployment package contents
-        run: test -f dist/index.html && test -f dist/oweb.config.js && test -f dist/src/main.js
+        run: test -f dist/index.html && test -f dist/oweb.config.js && test -f dist/src/main.js && test -f dist/.well-known/otya-engine.json
