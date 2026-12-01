@@ -1,0 +1,31 @@
+{
+  "schema": "https://otya.site/schemas/engine-discovery/v1",
+  "product": {
+    "name": "Otya Engine",
+    "description": "A headless, independently operated application runtime and developer/operator toolkit.",
+    "repository": "https://github.com/OtyaHQ/Otya"
+  },
+  "distribution": {
+    "provider": "GitHub Releases",
+    "releases_page": "https://github.com/OtyaHQ/Otya/releases",
+    "latest_release_api": "https://api.github.com/repos/OtyaHQ/Otya/releases/latest",
+    "release_by_tag_api": "https://api.github.com/repos/OtyaHQ/Otya/releases/tags/{tag}",
+    "asset_downloads": "Use each release asset's browser_download_url from the GitHub Releases API response."
+  },
+  "current_status": {
+    "public_binary_release": false,
+    "signed_engine_installer": false,
+    "one_click_opoint_offline_install": false,
+    "note": "The repository contains experimental Engine source and CLI components. Do not infer a production installer or validated Opoint offline deployment from the existence of this descriptor."
+  },
+  "runtime_ownership": {
+    "hosted_by_otya": false,
+    "customer_or_operator_runs_engine": true,
+    "offline_profile": "planned; requires product-specific local API, database, backup and recovery validation"
+  },
+  "ai_discovery": {
+    "mcp_servers_published": false,
+    "mcp_architecture": "https://github.com/OtyaHQ/Otya/blob/main/docs/MCP_ARCHITECTURE.md",
+    "machine_readable_descriptor": "https://otya.site/.well-known/otya-engine.json"
+  }
+}
