@@ -13,7 +13,7 @@ test("publishes machine-readable Engine discovery without claiming an installabl
 
 test("portal links real release assets from GitHub metadata rather than constructing filenames", async () => {
   const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
-  assert.match(source, /api.github.com\/repos\/OtyaHQ\/Otya\/releases/);
+  assert.match(source, /api.github.com\\/repos\\/OtyaHQ\\/Otya\\/releases/);
   assert.match(source, /browser_download_url/);
-  assert.match(source, /Otya\x2fOtya\/releases\/download/);
+  assert.ok(source.includes("/OtyaHQ/Otya/releases/download/"));
 });
