@@ -8,15 +8,14 @@
   "distribution": {
     "provider": "GitHub Releases",
     "releases_page": "https://github.com/OtyaHQ/Otya/releases",
-    "latest_release_api": "https://api.github.com/repos/OtyaHQ/Otya/releases/latest",
+    "releases_list_api": "https://api.github.com/repos/OtyaHQ/Otya/releases",
+    "latest_stable_release_api": "https://api.github.com/repos/OtyaHQ/Otya/releases/latest",
     "release_by_tag_api": "https://api.github.com/repos/OtyaHQ/Otya/releases/tags/{tag}",
-    "asset_downloads": "Use each release asset's browser_download_url from the GitHub Releases API response."
+    "asset_downloads": "Use each published release asset's browser_download_url from the GitHub Releases API response."
   },
-  "current_status": {
-    "public_binary_release": false,
-    "signed_engine_installer": false,
-    "one_click_opoint_offline_install": false,
-    "note": "The repository contains experimental Engine source and CLI components. Do not infer a production installer or validated Opoint offline deployment from the existence of this descriptor."
+  "release_status_policy": {
+    "source_of_truth": "The public GitHub Releases API",
+    "rule": "A downloadable Engine build exists only when a published release contains the relevant asset. A source repository or workflow run is not a binary release."
   },
   "runtime_ownership": {
     "hosted_by_otya": false,
