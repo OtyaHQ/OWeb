@@ -48,6 +48,73 @@ function section(id, eyebrow, title, description) {
   return node;
 }
 
+async function loadLatestEngineRelease(container) {
+  const fallback = "Release details are temporarily unavailable. The GitHub Releases page is the authoritative download location.";
+  container.replaceChildren(element("p", "status-note", "Checking published Engine releases…"));
+
+  try {
+    const response = await fetch("https://api.github.com/repos/OtyaHQ/Otya/releases?per_page=10", {
+      headers: { Accept: "application/vnd.github+json" }
+    });
+    if (!response.ok) throw new Error("GitHub release metadata request failed.");
+    const releases = await response.json();
+    const release = Array.isArray(releases)
+      ? releases.find((item) => !item.draft && Array.isArray(item.assets) && item.assets.length > 0)
+      : null;
+
+    if (!release) {
+      container.replaceChildren(
+        element("p", "status-note", "No downloadable Engine release is currently published."),
+        link("Check GitHub Releases", "https://github.com/OtyaHQ/Otya/releases", "text-link", true)
+      );
+      return;
+    }
+
+    const releaseUrl = new URL(release.html_url);
+    if (releaseUrl.protocol !== "https:" || releaseUrl.hostname !== "github.com" ||
+        !releaseUrl.pathname.startsWith("/OtyaHQ/Otya/releases/")) {
+      throw new Error("Unexpected release URL.");
+    }
+
+    const heading = element("p", "status-note", `${release.name || release.tag_name}${release.prerelease ? " · prerelease" : ""}`);
+    const assetList = element("ul", "release-assets");
+    for (const asset of release.assets) {
+      if (!asset || typeof asset.name !== "string" || typeof asset.browser_download_url !== "string") continue;
+      let assetUrl;
+      try {
+        assetUrl = new URL(asset.browser_download_url);
+      } catch {
+        continue;
+      }
+      if (assetUrl.protocol !== "https:" || assetUrl.hostname !== "github.com" ||
+          !assetUrl.pathname.startsWith("/OtyaHQ/Otya/releases/download/")) continue;
+      const item = element("li", "release-asset");
+      item.append(link(asset.name, assetUrl.href, "text-link", true));
+      assetList.append(item);
+    }
+
+    if (!assetList.children.length) {
+      container.replaceChildren(
+        heading,
+        element("p", "status-note", "A release is published, but it has no verified download links yet."),
+        link("Open release notes", releaseUrl.href, "text-link", true)
+      );
+      return;
+    }
+
+    container.replaceChildren(
+      heading,
+      assetList,
+      link("Open release notes", releaseUrl.href, "text-link", true)
+    );
+  } catch {
+    container.replaceChildren(
+      element("p", "status-note", fallback),
+      link("Open GitHub Releases", "https://github.com/OtyaHQ/Otya/releases", "text-link", true)
+    );
+  }
+}
+
 function render(root, config) {
   root.replaceChildren();
 
@@ -146,25 +213,30 @@ function render(root, config) {
         }
       ]
     }),
-    card({
-      eyebrow: "PUBLIC RELEASES",
-      title: "Download Engine packages",
-      copy: "Release assets will be published on GitHub with version information, checksums and build provenance. OWeb links to those assets; it does not host or run a shared Engine service.",
-      links: [
-        {
-          label: "View GitHub Releases",
-          href: "https://github.com/OtyaHQ/Otya/releases",
-          className: "primary-link",
-          external: true
-        },
-        {
-          label: "Machine-readable Engine discovery",
-          href: "/.well-known/otya-engine.json",
-          className: "secondary-link"
-        }
-      ],
-      status: "No public binary Engine release has been published yet."
-    })
+    (() => {
+      const downloads = card({
+        eyebrow: "PUBLIC RELEASES",
+        title: "Download Engine packages",
+        copy: "Release assets are distributed by GitHub. OWeb discovers and links to them; it does not host or run a shared Engine service.",
+        links: [
+          {
+            label: "View GitHub Releases",
+            href: "https://github.com/OtyaHQ/Otya/releases",
+            className: "primary-link",
+            external: true
+          },
+          {
+            label: "Machine-readable Engine discovery",
+            href: "/.well-known/otya-engine.json",
+            className: "secondary-link"
+          }
+        ]
+      });
+      const releaseStatus = element("div", "release-status");
+      downloads.append(releaseStatus);
+      loadLatestEngineRelease(releaseStatus);
+      return downloads;
+    })()
   );
   engine.append(engineGrid);
 
