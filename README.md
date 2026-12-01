@@ -42,7 +42,7 @@ python3 -m http.server 4173 -d dist
 
 Then open `http://localhost:4173`.
 
-The static build can be served by a customer-controlled host. The build command does not deploy or create cloud resources.
+The static build can be served by a customer-controlled host. The build command does not deploy or create cloud resources. On GitHub Actions, CI also creates an unsigned preview archive named `oweb-static-preview-<commit-sha>` for short-term review (seven-day retention). It is a build artifact, not a signed production release.
 
 ## Configuration
 

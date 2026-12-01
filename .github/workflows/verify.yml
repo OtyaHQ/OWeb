@@ -25,3 +25,12 @@ jobs:
         run: npm run build
       - name: Verify deployment package contents
         run: test -f dist/index.html && test -f dist/oweb.config.js && test -f dist/src/main.js
+      - name: Create static distribution archive
+        run: tar -czf oweb-static-preview.tar.gz -C dist .
+      - name: Upload unsigned preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oweb-static-preview-${{ github.sha }}
+          path: oweb-static-preview.tar.gz
+          if-no-files-found: error
+          retention-days: 7
