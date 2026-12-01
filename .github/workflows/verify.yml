@@ -2,7 +2,7 @@ name: OWeb verification
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "architecture/**"]
   pull_request:
   workflow_dispatch:
 
