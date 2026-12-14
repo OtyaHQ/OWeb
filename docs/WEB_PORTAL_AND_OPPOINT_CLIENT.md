@@ -5,7 +5,7 @@
 OWeb builds two different web deployments from the same source:
 
 1. `otya_portal` is the official Otya web portal. It contains public pages for Otya, Opoint, Otya Engine, developer resources and the operator-console entry.
-2. `opoint_workspace` is the browser client for one customer Opoint installation. It connects only to that customer's Opoint API and browser-session boundary.
+2. `opoint_workspace` is the internal browser client for Otya's private Opoint installation. It connects only to the approved Otya Opoint API and OEnd/OID browser-session boundary.
 
 This is a web packaging boundary, not a second Opoint business product. Opoint Android and OWeb browser are two clients of the same Opoint business API and authority.
 
@@ -22,13 +22,13 @@ This is a web packaging boundary, not a second Opoint business product. Opoint A
 
 ## Identity and provider boundaries
 
-Otya public visitors do not become Opoint company users. Opoint customer sessions are authorized by Opoint and its customer installation. Developer identities belong to a future developer service. Otya operator access is a private Otya identity and role boundary.
+Otya public visitors do not become Opoint company users. Opoint staff sessions use the OID identity authority, while Opoint independently enforces its internal company, branch and role permissions. Developer identities belong to a future developer service. Otya operator access is a private Otya identity and role boundary.
 
 Those identities must not share browser cookies or privileges by default, even though the public portal and browser client share source components.
 
 Otya's Cloudflare account may host the official Otya portal and Otya-owned services. Its credentials remain server-side or in protected CI storage. OWeb's browser bundle never receives a Cloudflare API token.
 
-Customers connect their own Cloudflare account from their local/customer-owned Engine installation. Their provider tokens are stored in that customer's OS credential store or secret manager. The Otya account is not used to host customer applications by default.
+External customer-hosted Opoint installations are not part of the current approved product scope. Do not connect third-party Cloudflare accounts or offer customer provisioning through this portal until a separate owner-approved distribution decision and security design exist.
 
 ## Public configuration
 
@@ -41,14 +41,14 @@ The configuration validator does not perform network checks. A configured URL is
 
 ## Remaining security work
 
-Before OWeb can handle live Opoint users, implement and test:
+Before OWeb can handle live Otya staff sessions, implement and test:
 - Opoint API compatibility negotiation;
 - same-origin/BFF server-side session bridge;
 - host-only Secure/HttpOnly cookies and a reviewed SameSite policy;
 - CSRF and Origin checks;
 - login, logout, expiry, rotation and revocation;
 - company membership, branch scope and role enforcement in Opoint on every operation;
-- denial tests proving users cannot access another company's data.
+- denial tests proving users cannot access another company, branch or work-area's data.
 
 Before the Otya console can manage Cloudflare:
 - separate Otya operator authentication and roles;
