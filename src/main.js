@@ -1,6 +1,5 @@
 import { readPublicConfig } from "./config.js";
 
-const OTYA_REPOSITORY_URL = "https://github.com/OtyaHQ/Otya";
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -193,20 +192,16 @@ function renderPortal(root, config) {
     "The Engine is a portable runtime, library and command-line installation toolkit. It is not an operating system and does not need its own end-user website or mobile app.",
     [
       {
-        title: "Install locally",
-        copy: "Run the Engine on a supported Linux computer or customer server. An offline installation is a target: download and verify the packages first, then operate locally.",
-        href: OTYA_REPOSITORY_URL,
-        action: "Engine source on GitHub"
+        title: "Installation status",
+        copy: "Otya Engine remains experimental. No supported installer, platform compatibility commitment or production recovery process has been released. Do not use it for production workloads."
       },
       {
-        title: "Build applications",
-        copy: "Developers can build their own products on the Engine, bring their own database and choose supported integrations.",
-        href: "#developers",
-        action: "Developer information"
+        title: "Language and runtime status",
+        copy: "The .ot language, compiler, runtime, package format and SDK are still under development. No stable third-party application or integration contract has been published."
       },
       {
         title: "Release packages",
-        copy: "GitHub Releases is the planned canonical download channel for versioned Engine binaries. The public release installer is not yet available."
+        copy: "A supported Engine binary is not yet available. Any future package must have verified signing, version compatibility, upgrade and recovery evidence before publication."
       }
     ]
   );
@@ -219,14 +214,12 @@ function renderPortal(root, config) {
     "The developer portal will bring together Engine documentation, SDKs, examples, distribution packages and provider integration guides. Developer account management is a separate authenticated service and is not implemented by this public page yet.",
     [
       {
-        title: "Source and contributions",
-        copy: "Explore the Engine source, current implementation, issues and contribution process.",
-        href: OTYA_REPOSITORY_URL,
-        action: "Open Engine repository"
+        title: "License and contributions",
+        copy: "The Engine repository is publicly visible, but no approved open-source license or contribution agreement is published. Public visibility alone does not grant redistribution rights. Do not treat the project as open source or submit code until its license, trademark and governance terms are approved."
       },
       {
         title: "Public developer information",
-        copy: "Public ecosystem standards, contribution guidance and safe technical documentation are published through OHub.",
+        copy: "OHub is the approved public developer and partner documentation surface. It contains public-safe product guidance, contribution policy and verified technical information.",
         href: "https://github.com/OtyaHQ/OHub",
         action: "Open OHub documentation"
       },
