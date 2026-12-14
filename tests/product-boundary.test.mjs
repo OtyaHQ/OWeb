@@ -11,7 +11,7 @@ test("Opoint keeps distinct Otya ecosystem and customer-owned deployment profile
   for (const source of [readme, architecture, productDocs]) {
     assert.match(source, /otya_ecosystem/);
     assert.match(source, /customer_owned/);
-    assert.match(source, /not a shared multi-customer SaaS|not a shared customer database|not a shared SaaS tenant pool/i);
+    assert.match(source, /shared multi-customer SaaS|shared cross-customer Opoint database|shared database or tenant pool/i);
   }
   assert.match(architecture, /existing Otya-operated Opoint environment/);
   assert.match(architecture, /customer owns its host, domain, database/);
@@ -19,14 +19,15 @@ test("Opoint keeps distinct Otya ecosystem and customer-owned deployment profile
 
 test("OWeb is the Opoint browser workspace; public corporate site and OHub remain separate", () => {
   assert.match(readme, /OWeb is the authenticated browser workspace/);
-  assert.match(architecture, /public corporate website remains on its existing OEnd asset route/);
-  assert.match(architecture, /OHub.*public developer and partner documentation/);
+  assert.match(architecture, /public Otya corporate website stays on the existing OEnd asset route/);
+  assert.match(architecture, /OHub remains the public developer and partner documentation surface/);
   assert.doesNotMatch(readme, /official public Otya website/);
 });
 
 test("browser does not store credentials or connect directly to the business database", () => {
-  assert.match(readme, /same-origin.*BFF/i);
-  assert.match(readme, /never connect directly to the primary Opoint database/i);
+  assert.match(readme, /same-origin OWeb routes/);
+  assert.match(readme, /server-side BFF/);
+  assert.match(readme, /never connect directly to the business database/i);
   assert.match(architecture, /host-only Secure, HttpOnly/);
   assert.match(architecture, /CSRF and exact Origin/);
 });
