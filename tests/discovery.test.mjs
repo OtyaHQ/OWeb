@@ -11,6 +11,14 @@ test("publishes machine-readable Engine discovery without claiming an installabl
   assert.equal(descriptor.runtime_ownership.hosted_by_otya, false);
 });
 
+test("public portal does not expose the private Opoint source repository", async () => {
+  const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /github\.com\/OtyaHQ\/OPoint/i);
+  assert.doesNotMatch(source, /OPoint_REPOSITORY_URL/);
+  assert.match(source, /Otya's internal business and workforce platform/);
+  assert.match(source, /https:\/\/github\.com\/OtyaHQ\/OHub/);
+});
+
 test("portal links real release assets from GitHub metadata rather than constructing filenames", async () => {
   const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
   assert.match(source, /api.github.com\/repos\/OtyaHQ\/Otya\/releases/);
