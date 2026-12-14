@@ -93,3 +93,6 @@ It does **not** yet implement:
 - Opoint relational database adapters for standalone PostgreSQL.
 
 No credential or payment provider is connected by the static starter. A status label or configured profile is not evidence of a live integration.
+
+
+On GitHub Actions, each successful static build also creates an unsigned preview archive named `oweb-static-preview-<commit-sha>` with seven-day retention. It is a short-lived review artifact, not a signed production release or customer installer.
