@@ -1,70 +1,32 @@
-# OWeb portal and Opoint browser-client architecture
+# OWeb and Opoint browser workspace
 
-## One codebase, two deployment profiles
+OWeb is the authenticated browser client for Opoint. It is not the public corporate website and is not a second business backend.
 
-OWeb builds two different web deployments from the same source:
+## Deployment profiles
 
-1. `otya_portal` is the official Otya web portal. It contains public pages for Otya, Opoint, Otya Engine, developer resources and the operator-console entry.
-2. `opoint_workspace` is the internal browser client for Otya's private Opoint installation. It connects only to the approved Otya Opoint API and OEnd/OID browser-session boundary.
-
-This is a web packaging boundary, not a second Opoint business product. Opoint Android and OWeb browser are two clients of the same Opoint business API and authority.
-
-## Site responsibilities
-
-| Area | Intended function | State in this starter |
+| Profile | Opoint API/session authority | Hosting and data ownership |
 |---|---|---|
-| Otya public site | Official project and product information | Responsive public shell |
-| Opoint product pages | Explain Android and browser clients | Starter content |
-| Engine page | Explain headless install and link to GitHub packages | Source link; release pipeline still experimental |
-| Developer portal | Documentation, SDKs, examples, apps and downloads | Public source links only; no developer accounts yet |
-| Otya operator console | Manage Otya-owned services and Cloudflare account | Informational entry only; no authenticated backend |
-| Opoint workspace | Authorized Otya staff browser client | Profile/config checks only; no live login or business screens |
+| `otya_ecosystem` | Existing OEnd/OID gateway and Opoint API | Otya-operated current Cloudflare/D1 environment; preserve current resources |
+| `customer_owned` | Customer-local Opoint API and local identity/session by default; optional OIDC | Customer-owned host, domain, database, provider accounts and backups |
 
-## Identity and provider boundaries
+The standalone profile installs a separate copy for each customer company. It is not a shared cross-customer tenant pool. Opoint remains responsible for business rules, membership, branch permissions, financial records and audit history.
 
-Otya public visitors do not become Opoint company users. Opoint staff sessions use the OID identity authority, while Opoint independently enforces its internal company, branch and role permissions. Developer identities belong to a future developer service. Otya operator access is a private Otya identity and role boundary.
+## Product boundaries
 
-Those identities must not share browser cookies or privileges by default, even though the public portal and browser client share source components.
+- OWeb: browser UI and same-origin BFF/session boundary.
+- Opoint: business API, authorization, data persistence, financial invariants and provider execution.
+- Opoint Android: native mobile client for the same Opoint installation.
+- OEnd/OID: shared gateway and identity for the existing Otya ecosystem profile; not a mandatory dependency for standalone installations.
+- OHub: public developer and partner documentation.
+- Otya corporate website: stays on the current OEnd asset route.
+- Otya operator console and customer Engine console: separate management/security domains, not the Opoint user workspace.
 
-Otya's Cloudflare account may host the official Otya portal and Otya-owned services. Its credentials remain server-side or in protected CI storage. OWeb's browser bundle never receives a Cloudflare API token.
+## Authentication and provider boundaries
 
-External customer-hosted Opoint installations are not part of the current approved product scope. Do not connect third-party Cloudflare accounts or offer customer provisioning through this portal until a separate owner-approved distribution decision and security design exist.
+OWeb browser code calls same-origin routes only. The BFF handles session validation and calls either OEnd/OID (existing profile) or the customer's local Opoint API/session authority (standalone profile). Opoint enforces company membership, branch and role permissions for every protected action.
 
-## Public configuration
+No customer Cloudflare credentials, database URL, provider token, password or service-account key is stored in public config or browser storage. The static starter does not make live API requests and does not accept credentials.
 
-`oweb.config.js` is public and accepts:
-- `siteMode`: `otya_portal` or `opoint_workspace`;
-- `productName` and `tagline`: public text;
-- `opointApiBaseUrl`: non-secret internal Otya Opoint API base URL, or localhost HTTP for development.
+## Current state
 
-The configuration validator does not perform network checks. A configured URL is not a verified API or provider connection. No credentials, API tokens, passwords, private keys or session secrets belong in the file.
-
-## Remaining security work
-
-Before OWeb can handle live Otya staff sessions, implement and test:
-- Opoint API compatibility negotiation;
-- same-origin/BFF server-side session bridge;
-- host-only Secure/HttpOnly cookies and a reviewed SameSite policy;
-- CSRF and Origin checks;
-- login, logout, expiry, rotation and revocation;
-- company membership, branch scope and role enforcement in Opoint on every operation;
-- denial tests proving users cannot access another company, branch or work-area's data.
-
-Before the Otya console can manage Cloudflare:
-- separate Otya operator authentication and roles;
-- server-side OAuth or protected token flow;
-- least-privilege scopes and explicit account selection;
-- audit records and redaction;
-- customer/provider operations never run with Otya's account credentials.
-
-The present OWeb static shell does none of these privileged operations.
-
-## Engine publication boundary
-
-The Engine repository's current README states that it is publicly visible but has no approved open-source license or contribution agreement. The public portal must therefore not describe the Engine as open source, invite external code contributions or imply that a supported installer exists. Repository visibility and licensing are separate owner decisions; public visibility does not itself grant redistribution rights.
-
-## Static browser response hardening
-
-The static package includes `public/_headers`, copied to the deployment root by the build. For Worker Static Assets and Pages static-file responses it applies a restrictive Content Security Policy (self-hosted scripts/styles and only the GitHub Releases API as an external connection), MIME sniffing and framing protection, a referrer policy, a restrictive Permissions Policy, and same-origin opener/resource policies. CI checks both the policy content and that `dist/_headers` is present.
-
-These rules apply to static asset responses. They do not protect responses generated by a future Worker/BFF; server-generated login, session and API responses must set their own security headers and keep their independent authorization, CSRF and Origin checks.
+This starter implements a static shell and deployment-profile validation only. Login, BFF/session security, business screens, provider integration, customer provisioning, signed artifacts, database adapters and restore acceptance remain release gates.

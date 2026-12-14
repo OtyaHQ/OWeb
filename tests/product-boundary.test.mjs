@@ -7,20 +7,26 @@ const readme = read("README.md");
 const architecture = read("docs/ARCHITECTURE.md");
 const productDocs = read("docs/WEB_PORTAL_AND_OPPOINT_CLIENT.md");
 
-test("Opoint is documented as an internal Otya platform, not a released customer-hosted product", () => {
-  assert.match(readme, /private internal business platform/);
-  assert.match(readme, /external customer distribution and customer-hosted installations are not currently approved/);
-  assert.match(architecture, /internal browser workspace for authorized Otya staff/);
-  assert.match(architecture, /External customer provisioning, customer-owned Opoint installations and third-party hosting are future proposals only/);
-  assert.match(productDocs, /External customer-hosted Opoint installations are not part of the current approved product scope/);
-  assert.doesNotMatch(readme, /Customer Opoint browser workspace/);
-  assert.doesNotMatch(architecture, /Each customer company installs OWeb/);
+test("Opoint keeps distinct Otya ecosystem and customer-owned deployment profiles", () => {
+  for (const source of [readme, architecture, productDocs]) {
+    assert.match(source, /otya_ecosystem/);
+    assert.match(source, /customer_owned/);
+    assert.match(source, /not a shared multi-customer SaaS|not a shared customer database|not a shared SaaS tenant pool/i);
+  }
+  assert.match(architecture, /existing Otya-operated Opoint environment/);
+  assert.match(architecture, /customer owns its host, domain, database/);
 });
 
-test("OWeb separates its public portal from the protected internal workspace", () => {
-  assert.match(readme, /otya_portal/);
-  assert.match(readme, /opoint_workspace/);
-  assert.match(architecture, /public portal may be served publicly/);
-  assert.match(architecture, /same-origin OWeb server route\/BFF/);
-  assert.match(architecture, /Opoint verifies the authenticated user's active company membership/);
+test("OWeb is the Opoint browser workspace; public corporate site and OHub remain separate", () => {
+  assert.match(readme, /OWeb is the authenticated browser workspace/);
+  assert.match(architecture, /public corporate website remains on its existing OEnd asset route/);
+  assert.match(architecture, /OHub.*public developer and partner documentation/);
+  assert.doesNotMatch(readme, /official public Otya website/);
+});
+
+test("browser does not store credentials or connect directly to the business database", () => {
+  assert.match(readme, /same-origin.*BFF/i);
+  assert.match(readme, /never connect directly to the primary Opoint database/i);
+  assert.match(architecture, /host-only Secure, HttpOnly/);
+  assert.match(architecture, /CSRF and exact Origin/);
 });

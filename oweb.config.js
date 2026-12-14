@@ -1,8 +1,8 @@
 // Public browser configuration only. Never put tokens, database credentials,
-// Cloudflare API keys, payment secrets or private signing material in this file.
+// Cloudflare API keys, payment secrets, session tokens or private signing
+// material in this file.
 window.OWEB_CONFIG = Object.freeze({
-  siteMode: "otya_portal", // "otya_portal" or "opoint_workspace"
-  productName: "Otya",
-  tagline: "Independent software. Your infrastructure. Your control.",
-  opointApiBaseUrl: ""
+  deploymentProfile: "otya_ecosystem", // or "customer_owned"
+  productName: "Opoint",
+  tagline: "The Opoint browser workspace."
 });

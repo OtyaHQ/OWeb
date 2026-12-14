@@ -2,13 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-test("static website ships restrictive browser security headers", async () => {
+test("static Opoint browser workspace ships restrictive response security headers", async () => {
   const headers = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
   assert.match(headers, /^\/\*\s/m);
   assert.match(headers, /Content-Security-Policy:.*default-src 'self'/);
   assert.match(headers, /script-src 'self'/);
   assert.match(headers, /style-src 'self'/);
-  assert.match(headers, /connect-src 'self' https:\/\/api\.github\.com/);
+  assert.match(headers, /connect-src 'self'/);
+  assert.doesNotMatch(headers, /api\.github\.com/);
   assert.match(headers, /object-src 'none'/);
   assert.match(headers, /frame-ancestors 'none'/);
   assert.match(headers, /X-Content-Type-Options: nosniff/);
