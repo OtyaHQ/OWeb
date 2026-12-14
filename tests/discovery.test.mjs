@@ -25,3 +25,10 @@ test("portal links real release assets from GitHub metadata rather than construc
   assert.match(source, /browser_download_url/);
   assert.ok(source.includes("/OtyaHQ/Otya/releases/download/"));
 });
+test("public portal does not advertise unlicensed Engine source as an open contribution program", async () => {
+  const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /OTYA_REPOSITORY_URL/);
+  assert.doesNotMatch(source, /Engine source on GitHub|Open Engine repository/);
+  assert.match(source, /no approved open-source license or contribution agreement/);
+  assert.match(source, /Public visibility alone does not grant redistribution rights/);
+});
