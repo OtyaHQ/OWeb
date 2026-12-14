@@ -28,16 +28,16 @@ test("rejects unknown public deployment profiles", () => {
   );
 });
 
-test("accepts customer-owned HTTPS API URLs and normalizes trailing slashes", () => {
+test("accepts the internal Opoint HTTPS API URL and normalizes trailing slashes", () => {
   const config = readPublicConfig({
     OWEB_CONFIG: {
       siteMode: "opoint_workspace",
       productName: "Opoint Web",
       tagline: "Access Opoint from a browser.",
-      opointApiBaseUrl: "https://api.example.com/v1/opoint/"
+      opointApiBaseUrl: "https://opoint-api.otya.example.invalid/v1/"
     }
   });
-  assert.equal(config.opointApiBaseUrl, "https://api.example.com/v1/opoint");
+  assert.equal(config.opointApiBaseUrl, "https://opoint-api.otya.example.invalid/v1");
 });
 
 test("allows localhost HTTP only for local development", () => {

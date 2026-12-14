@@ -18,7 +18,7 @@ This is a web packaging boundary, not a second Opoint business product. Opoint A
 | Engine page | Explain headless install and link to GitHub packages | Source link; release pipeline still experimental |
 | Developer portal | Documentation, SDKs, examples, apps and downloads | Public source links only; no developer accounts yet |
 | Otya operator console | Manage Otya-owned services and Cloudflare account | Informational entry only; no authenticated backend |
-| Opoint workspace | Customer's browser business client | Profile/config checks only; no live login or business screens |
+| Opoint workspace | Authorized Otya staff browser client | Profile/config checks only; no live login or business screens |
 
 ## Identity and provider boundaries
 
@@ -35,7 +35,7 @@ External customer-hosted Opoint installations are not part of the current approv
 `oweb.config.js` is public and accepts:
 - `siteMode`: `otya_portal` or `opoint_workspace`;
 - `productName` and `tagline`: public text;
-- `opointApiBaseUrl`: public HTTPS URL or localhost HTTP for development.
+- `opointApiBaseUrl`: non-secret internal Otya Opoint API base URL, or localhost HTTP for development.
 
 The configuration validator does not perform network checks. A configured URL is not a verified API or provider connection. No credentials, API tokens, passwords, private keys or session secrets belong in the file.
 

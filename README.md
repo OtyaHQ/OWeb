@@ -35,7 +35,7 @@ OWeb must not expose business data to public visitors or treat public configurat
 The Otya public portal includes separate areas for developer resources and the Otya operator-console entry. These areas are not yet complete authenticated services:
 - The developer area currently links to public source and project material. Developer identity, app registration, publishing and account management still need implementation.
 - The operator-console area describes the Otya-owned infrastructure boundary. Real sign-in, roles, server-side Cloudflare account management and audit controls must exist before it can operate resources.
-- Customer Engine administration belongs to that customer's local/customer-hosted Engine control plane, not a shared Otya customer console.
+- Customer Engine hosting and customer administration are not currently released or supported; no customer control plane, installer or customer-hosted Opoint distribution has been approved.
 
 The Otya operator console and Opoint internal workspace are separate security domains. Customer-managed Opoint distribution remains a future product decision and must not be presented as available until architecture, packaging and support are approved.
 
@@ -54,14 +54,14 @@ window.OWEB_CONFIG = Object.freeze({
 });
 ```
 
-Customer Opoint browser workspace:
+Otya internal Opoint workspace:
 
 ```js
 window.OWEB_CONFIG = Object.freeze({
   siteMode: "opoint_workspace",
   productName: "Opoint",
-  tagline: "Use your Opoint business workspace from a browser.",
-  opointApiBaseUrl: "https://customer-api.example.com/v1/opoint"
+  tagline: "Internal Otya staff workspace for Opoint.",
+  opointApiBaseUrl: "https://opoint-api.otya.example.invalid/v1"
 });
 ```
 

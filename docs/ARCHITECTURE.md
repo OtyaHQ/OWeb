@@ -1,58 +1,68 @@
-# OWeb browser workspace architecture
+# OWeb deployment and session architecture
 
 **Status:** initial static shell only; authenticated product functionality is not yet implemented.
 
 ## Product role
 
-OWeb is the browser-based workspace for people using Opoint from computers and browser-enabled devices. It is the web client of a customer's Opoint installation. It is not a public marketing-site builder, a separate business backend or a native desktop application.
+OWeb has two explicit deployment profiles in one codebase:
 
-Opoint remains the single authority for business rules, identity-to-company membership, branch permissions, inventory, transactions, balances, financial journals and audit history. OWeb presents the browser interface and delegates protected operations to the matching Opoint API.
+- `otya_portal`: Otya's public website and ecosystem/product portal.
+- `opoint_workspace`: the internal browser workspace for authorized Otya staff using the private Opoint business system.
+
+OHub is the separate public developer and partner documentation repository. Opoint is a private internal Otya business platform, not a public SaaS or currently approved customer-installed product. External customer provisioning, customer-owned Opoint installations and third-party hosting are future proposals only; do not present them as available.
+
+OWeb is not a second business backend, ledger or database. Opoint remains authoritative for business rules, memberships, branches, financial records and audit history. OWeb owns the browser-facing presentation and must delegate protected operations to the reviewed server-side session/API boundary.
 
 ## Deployment boundary
 
-Each customer company installs OWeb for its own Opoint environment. The customer controls the web host, domain, Opoint API endpoint, database and identity configuration. The OWeb package contains only public presentation/configuration values.
+The public portal may be served publicly and must not expose private Opoint data, staff functionality, operator credentials or privileged account operations.
 
-The current first package is static HTML/CSS/JavaScript with no third-party runtime dependencies. It can be served by a customer-owned web server. The build does not deploy infrastructure or connect to a database.
+The `opoint_workspace` profile is restricted to authorized Otya staff. It must use the approved OEnd/OID identity/session boundary and the internal Opoint API. Public browser configuration may contain an internal API base URL, but that value is not authorization and must not contain tokens, passwords, database credentials or signing material.
+
+The current package is static HTML/CSS/JavaScript with no third-party runtime dependencies. It can be served by a controlled static host. The build does not create or deploy cloud resources and makes no database or provider connection.
 
 ## Authentication and API boundary
 
-OWeb must not implement its own parallel business identity or connect directly to the database.
+OWeb must not create its own parallel business identity or connect directly to the Opoint database.
 
-The intended browser flow is:
-1. The browser opens the customer's OWeb URL over HTTPS.
-2. OWeb uses the customer's secure server-side session/BFF boundary.
-3. The BFF establishes a host-only Secure, HttpOnly session with CSRF and exact Origin protections.
-4. The BFF/API verifies the authenticated person and Opoint company membership on every protected request.
-5. Opoint performs authorization and business operations, then returns only the response allowed for that user and branch.
+The intended internal browser flow is:
 
-Do not store access/refresh tokens, provider secrets, database credentials or service-account keys in localStorage, IndexedDB or public configuration. Avoid a direct cross-origin browser-to-database path.
+1. An authorized Otya staff member opens the internal OWeb workspace over HTTPS.
+2. The browser calls a same-origin OWeb server route/BFF.
+3. The BFF validates the host-only Secure, HttpOnly session issued through the OEnd/OID identity boundary, with exact Origin and CSRF protections.
+4. Opoint verifies the authenticated user's active company membership, branch scope and role on every protected request.
+5. Opoint executes the business operation and returns only the response permitted for that staff member.
 
-The current starter reads and validates a public `opointApiBaseUrl` value but deliberately makes no network calls. The live session protocol and API version must be agreed with Opoint/OEnd before implementation.
+Do not store access/refresh tokens, provider secrets, database credentials or service-account keys in localStorage, IndexedDB or public configuration. Avoid direct cross-origin browser-to-database or browser-to-provider paths.
 
-## Relationship to the existing Flutter Web target
+The current static shell validates a public `opointApiBaseUrl` value but deliberately makes no network calls. The live session protocol, API version and service-binding route must be agreed with OEnd, OID and Opoint before implementation.
 
-The Opoint repository already contains a Flutter Android/Web client. Android authentication and membership loading exist in that client foundation; Web sign-in is deliberately blocked pending secure host-only browser session support.
+## One canonical browser workspace
 
-Before full OWeb features are built, decide whether OWeb becomes the canonical browser client or whether the Flutter Web feature layer is extracted/reused. There must be one authoritative browser session and API contract, not two competing implementations.
+The Opoint repository contains an existing dashboard/server-session implementation in a separate review branch. OWeb is the approved direction for the canonical browser client. Before enabling live browser operations, review and either port/reuse the needed BFF/session components or explicitly retire duplicate UI routes. Do not release two competing browser workspaces with different session or authorization rules.
+
+The Opoint Android application remains a separate native client of the same Opoint API. A native Windows/macOS/Linux application is a separate deliverable and must not be described as complete.
 
 ## Current files
 
-- `index.html`: accessible static entry point.
-- `oweb.config.js`: public, non-secret customer configuration.
-- `src/config.js`: URL and display-value validation.
-- `src/main.js`: browser-workspace bootstrap screen; no API request yet.
+- `index.html`: accessible static portal/workspace entry point.
+- `oweb.config.js`: public, non-secret profile and display configuration.
+- `src/config.js`: profile and URL validation.
+- `src/main.js`: browser bootstrap screen; no authenticated business API request yet.
 - `src/styles.css`: responsive visual shell.
 - `scripts/build.mjs`: deterministic static package builder.
-- `tests/config.test.mjs`: public configuration tests.
+- `tests/config.test.mjs`: public configuration validation.
+- `tests/product-boundary.test.mjs`: guards the internal-only Opoint product boundary.
 - `.github/workflows/verify.yml`: syntax, tests and static build verification.
 
 ## Remaining release gates
 
-- Versioned Opoint browser API contract.
-- Secure customer-hosted BFF/session bridge and CSRF/origin/logout/revocation tests.
-- API version compatibility checks.
-- Actual workspace screens and user journey acceptance tests.
-- Customer-specific package signing, installation/update lifecycle and rollback.
-- End-to-end tests against a disposable customer-owned Opoint installation.
+- Versioned Opoint browser API contract and compatibility negotiation.
+- OWeb same-origin BFF/session bridge, rotation, expiry, logout, revocation, CSRF and Origin tests.
+- Opoint company-membership, branch-scope and role-denial tests for every protected operation.
+- Actual internal workspace screens and staff user-journey acceptance tests.
+- Separate, approved Otya operator-console authentication and audit boundary.
+- One canonical browser UI/session implementation; no competing dashboard.
+- Production deployment and rollback acceptance.
 
-Passing the static shell checks does not make OWeb a production-ready Opoint web client.
+Passing static shell checks does not make OWeb a production-ready internal Opoint browser workspace.
