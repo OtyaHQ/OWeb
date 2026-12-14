@@ -59,6 +59,10 @@ Before the Otya console can manage Cloudflare:
 
 The present OWeb static shell does none of these privileged operations.
 
+## Engine publication boundary
+
+The Engine repository's current README states that it is publicly visible but has no approved open-source license or contribution agreement. The public portal must therefore not describe the Engine as open source, invite external code contributions or imply that a supported installer exists. Repository visibility and licensing are separate owner decisions; public visibility does not itself grant redistribution rights.
+
 ## Static browser response hardening
 
 The static package includes `public/_headers`, copied to the deployment root by the build. For Worker Static Assets and Pages static-file responses it applies a restrictive Content Security Policy (self-hosted scripts/styles and only the GitHub Releases API as an external connection), MIME sniffing and framing protection, a referrer policy, a restrictive Permissions Policy, and same-origin opener/resource policies. CI checks both the policy content and that `dist/_headers` is present.
