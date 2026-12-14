@@ -15,7 +15,7 @@ test("Opoint keeps distinct Otya ecosystem and customer-owned deployment profile
   assert.match(readme, /shared multi-customer SaaS/);
   assert.match(architecture, /shared multi-customer SaaS/);
   assert.match(productDocs, /shared cross-customer tenant pool/);
-  assert.match(architecture, /existing Otya-operated Opoint environment/);
+  assert.match(architecture, /current Otya-operated Opoint environment/);
   assert.match(architecture, /Each standalone customer company installs its own Opoint/);
 });
 
