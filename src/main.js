@@ -1,7 +1,6 @@
 import { readPublicConfig } from "./config.js";
 
 const OTYA_REPOSITORY_URL = "https://github.com/OtyaHQ/Otya";
-const OPOINT_REPOSITORY_URL = "https://github.com/OtyaHQ/OPoint";
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -155,7 +154,7 @@ function renderPortal(root, config) {
     element("span", "eyebrow", "THE OTYA ECOSYSTEM"),
     element("h1", "", config.productName),
     element("p", "hero-copy", config.tagline),
-    element("p", "body-copy", "Otya builds independent software that people and organizations can install, operate and control on their own infrastructure.")
+    element("p", "body-copy", "Otya builds independent software with clear ownership of identity, data and infrastructure. Products are made available only after their release and security requirements are met.")
   );
   const actions = element("div", "actions");
   actions.append(
@@ -167,14 +166,12 @@ function renderPortal(root, config) {
   const productSection = makeSection(
     "products",
     "THE FIRST BUSINESS PRODUCT",
-    "One Opoint system. Android and web.",
-    "Opoint is one business-management application. Its Android app and OWeb browser workspace are two ways to use the same Opoint installation and business rules.",
+    "Opoint: Otya's internal business system.",
+    "Opoint is Otya's internal business and workforce platform. Its Android and browser clients serve authorized company users; it is not a public SaaS or open customer-signup service.",
     [
       {
-        title: "Opoint Android",
-        copy: "The mobile application for business owners and staff. It connects to the company's own Opoint installation.",
-        href: OPOINT_REPOSITORY_URL,
-        action: "Opoint project"
+        title: "Opoint Android and web",
+        copy: "Authorized Otya users access the same internal business system from mobile and browser. Identity is shared through OID; Opoint controls company and role permissions."
       },
       {
         title: "OWeb browser workspace",
@@ -183,8 +180,8 @@ function renderPortal(root, config) {
         action: "Browser experience"
       },
       {
-        title: "Customer-owned operation",
-        copy: "Each company controls its installation, database, domains, credentials and provider accounts. Otya does not host customer businesses by default."
+        title: "Private company workspace",
+        copy: "Opoint business data, staff access, financial records and operational details remain inside Otya's private systems. Public visitors cannot access the workspace."
       }
     ]
   );
@@ -228,10 +225,10 @@ function renderPortal(root, config) {
         action: "Open Engine repository"
       },
       {
-        title: "Opoint application source",
-        copy: "Opoint's application source and product documentation live in its own repository.",
-        href: OPOINT_REPOSITORY_URL,
-        action: "Open Opoint repository"
+        title: "Public developer information",
+        copy: "Public ecosystem standards, contribution guidance and safe technical documentation are published through OHub.",
+        href: "https://github.com/OtyaHQ/OHub",
+        action: "Open OHub documentation"
       },
       {
         title: "Create a distribution",
@@ -263,9 +260,9 @@ function renderPortal(root, config) {
 
   const webSection = makeSection(
     "opoint-web",
-    "THE OPOINT WEB CLIENT",
+    "INTERNAL OPOINT WEB CLIENT",
     "Opoint in your browser.",
-    "When OWeb is deployed in opoint_workspace mode, it becomes the browser client for one customer's Opoint API. The browser uses a reviewed same-origin session boundary; it never connects directly to the primary database or carries privileged provider credentials."
+    "OWeb is the browser client for Otya's internal Opoint installation. It uses the approved OEnd/OID session boundary and Opoint's company permissions; it is not an external customer-hosted service."
   );
 
   const footer = element("footer", "site-footer");
@@ -298,28 +295,28 @@ function renderOpointWorkspace(root, config) {
   const workspace = element("section", "panel");
   workspace.id = "workspace";
   workspace.append(
-    element("p", "eyebrow", "CUSTOMER OPOINT INSTALLATION"),
+    element("p", "eyebrow", "OTYA INTERNAL OPOINT INSTALLATION"),
     element("h2", "", "Browser workspace setup"),
     element("p", "body-copy", config.opointApiBaseUrl
-      ? "An Opoint API base address is present in public configuration. This does not prove that the API is reachable, compatible or authenticated."
-      : "This web package has not yet been configured with the public address of the customer's Opoint API.")
+      ? "An Opoint API base address is present in public configuration. This does not prove that the internal API is reachable, compatible or authenticated."
+      : "This web package has not yet been configured with the approved Otya Opoint API address.")
   );
   workspace.append(element("span", "status-pill", config.opointApiBaseUrl
     ? "API address configured · not verified"
     : "Opoint API address required"));
 
-  workspace.append(element("p", "helper-copy", "Secure browser sign-in is disabled until the customer-hosted Opoint session bridge, version check, CSRF/origin protections and session revocation flow are implemented. Do not enter credentials into this starter page."));
+  workspace.append(element("p", "helper-copy", "Secure browser sign-in is disabled until the OEnd/OID browser-session bridge, API compatibility checks, CSRF/Origin protections and session revocation tests are complete. Do not enter credentials into this starter page."));
   const security = element("section", "content-section");
   security.id = "security";
   security.append(
     element("p", "eyebrow", "SECURITY BOUNDARY"),
     element("h2", "", "Opoint remains the authority."),
-    element("p", "section-copy", "OWeb will call authorized Opoint API routes. It will not connect directly to PostgreSQL, D1, Supabase or any private business database. Public configuration contains URLs only; secrets stay on the customer's server or in the selected provider's secret manager.")
+    element("p", "section-copy", "OWeb calls authorized Opoint API routes through the approved OEnd boundary. It never connects directly to the business database. Public configuration contains URLs only; identity, provider credentials and privileged operations remain server-side.")
   );
 
   const footer = element("footer", "site-footer");
   footer.append(
-    element("span", "", "Customer-owned Opoint installation"),
+    element("span", "", "Private Otya Opoint installation"),
     element("span", "", "Android and web use the same business API")
   );
 
