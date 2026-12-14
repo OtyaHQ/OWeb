@@ -88,15 +88,17 @@ The current source implements:
 - explicit `otya_portal` and `opoint_workspace` modes;
 - public config checks that reject non-HTTPS remote API URLs, URL credentials, query strings and fragments;
 - a dependency-free static build, tests and CI verification;
-- public portal copy does not describe the experimental Engine as installable, stable, licensed for redistribution or open for external code contributions;\n- public static-response security headers: restrictive Content Security Policy, same-origin resource policy, clickjacking and MIME-sniffing protection, referrer policy and disabled unneeded browser permissions; CI verifies that the headers file ships in the built package;
+- public portal copy that does not describe the experimental Engine as installable, stable, licensed for redistribution or open for external code contributions;
+- public static-response security headers: restrictive Content Security Policy, same-origin resource policy, clickjacking and MIME-sniffing protection, referrer policy and disabled unneeded browser permissions; CI verifies that the headers file ships in the built package.
 
 It does **not** yet implement:
 - live Opoint API requests or real business workspace screens;
-- browser sign-in, session/BFF, cookie rotation, CSRF/origin checks or logout/revocation;
+- browser sign-in, session/BFF, cookie rotation, CSRF/Origin checks or logout/revocation;
 - developer account management, app registration or package publishing;
 - the Otya operator-console backend, Cloudflare OAuth/account management or audit service;
 - customer provisioning, external customer workspaces, database migrations, Engine installation or customer hosting.
-- The Engine repository is currently publicly visible but has no approved open-source license or contribution agreement. The portal therefore does not advertise it as an open-source contribution program; repository visibility must be resolved by the owner before confidential Engine implementation is added.
+
+The Engine repository is currently publicly visible but has no approved open-source license or contribution agreement. The portal therefore does not advertise it as an open-source contribution program. The owner must resolve repository visibility before confidential Engine implementation is added.
 
 Do not present a configuration field or a static status message as a verified live provider connection. Do not put privileged credentials in this repository or its public build output.
 
