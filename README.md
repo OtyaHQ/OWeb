@@ -26,9 +26,9 @@ Otya may host this deployment using infrastructure it owns, including its Cloudf
 
 ### `opoint_workspace`
 
-This is a separate deployment of the same web codebase for one customer Opoint installation. The customer owns the host, domain, Opoint API, database, identity configuration, provider accounts, secrets and billing.
+This is the internal Otya deployment of the same web codebase for authorized Opoint staff. Opoint remains a private internal business platform; external customer distribution and customer-hosted installations are not currently approved.
 
-OWeb must not share sessions, data, credentials or company context between customers. The browser uses the customer's reviewed same-origin/BFF session boundary. The public config contains only non-secret settings such as the Opoint API URL.
+OWeb must not expose business data to public visitors or treat public configuration as authorization. The browser uses the approved OEnd/OID same-origin session boundary, and Opoint checks active company membership, branch and role for every protected operation. Public config contains only non-secret settings such as the Opoint API URL.
 
 ## Developer and operator areas
 
@@ -37,7 +37,7 @@ The Otya public portal includes separate areas for developer resources and the O
 - The operator-console area describes the Otya-owned infrastructure boundary. Real sign-in, roles, server-side Cloudflare account management and audit controls must exist before it can operate resources.
 - Customer Engine administration belongs to that customer's local/customer-hosted Engine control plane, not a shared Otya customer console.
 
-A customer choosing Cloudflare connects their own account using their own Engine installation and credentials. The Otya Cloudflare account is never the customer's default deployment target.
+The Otya operator console and Opoint internal workspace are separate security domains. Customer-managed Opoint distribution remains a future product decision and must not be presented as available until architecture, packaging and support are approved.
 
 ## Configuration
 
@@ -94,7 +94,7 @@ It does **not** yet implement:
 - browser sign-in, session/BFF, cookie rotation, CSRF/origin checks or logout/revocation;
 - developer account management, app registration or package publishing;
 - the Otya operator-console backend, Cloudflare OAuth/account management or audit service;
-- customer provisioning, database migrations, Engine installation or customer hosting.
+- customer provisioning, external customer workspaces, database migrations, Engine installation or customer hosting.
 
 Do not present a configuration field or a static status message as a verified live provider connection. Do not put privileged credentials in this repository or its public build output.
 
