@@ -87,7 +87,7 @@ The current source implements:
 - an Opoint workspace-mode landing page with safe public API configuration validation;
 - explicit `otya_portal` and `opoint_workspace` modes;
 - public config checks that reject non-HTTPS remote API URLs, URL credentials, query strings and fragments;
-- a dependency-free static build, tests and CI verification.
+- a dependency-free static build, tests and CI verification;\n- public static-response security headers: restrictive Content Security Policy, same-origin resource policy, clickjacking and MIME-sniffing protection, referrer policy and disabled unneeded browser permissions; CI verifies that the headers file ships in the built package;
 
 It does **not** yet implement:
 - live Opoint API requests or real business workspace screens;
