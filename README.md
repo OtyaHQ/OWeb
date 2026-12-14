@@ -1,63 +1,98 @@
 # OWeb
 
-**The browser workspace for Opoint.**
+**OWeb is the authenticated browser workspace for Opoint.**
 
-OWeb is the website-based client people use to access their Opoint installation from a computer or other browser-enabled device. A customer opens the OWeb address in a browser; OWeb is not a native desktop installer and does not require a separate desktop executable.
+It is the browser client people use to access an Opoint business installation from computers and other browser-enabled devices. Opoint remains the business application and authority; OWeb does not create a second database, ledger or set of business rules.
 
-## Product boundary
+## One product, separate clients
 
-- **Opoint** is the business application and authority for business rules, memberships, branches, inventory, transactions, financial records and audit history.
-- **OWeb** is the browser workspace for the customer's Opoint installation.
-- **Otya Engine** is the portable application platform/runtime and packaging foundation that Opoint and OWeb are intended to use.
-- The **Opoint Android application** is a separate mobile client.
-- A native Windows/macOS/Linux Opoint desktop application is a separate deliverable from OWeb and must not be claimed as complete until its source, platform builds, installer, signing and release pipeline exist.
+- **Opoint Android** is the native mobile client.
+- **OWeb** is the browser client for the same Opoint installation and versioned API.
+- A native Windows/macOS/Linux Opoint desktop application is a separate deliverable and is not included in this repository.
 
-OWeb must use the matching, versioned Opoint API and the customer's secure browser-session boundary. It must never connect directly to Opoint's primary database, bypass Opoint authorization or duplicate financial logic. Opoint remains the server-side authority for every business and financial operation.
+OWeb is not the public Otya corporate website, a website builder, a public marketing portal or a shared multi-customer SaaS. The corporate website remains on its current OEnd asset route. OHub is the public developer and partner documentation repository.
 
-## Customer-owned installation
+## Two deployment profiles
 
-Each customer company receives its own Opoint and OWeb installation in infrastructure it controls. The customer owns the host, domain, database, identity configuration, provider accounts, secrets and billing. Otya provides the software and supported integration adapters; it does not host the customer's application or business database by default.
+### Otya ecosystem profile — `otya_ecosystem`
 
-OWeb must work with that customer's Opoint installation, not a shared Otya customer pool. The browser package contains public configuration only. It must never contain database credentials, payment provider secrets, private API tokens, signing keys or service-account credentials.
+This preserves the existing Otya-operated Opoint environment. Opoint currently uses its Cloudflare/D1 runtime with OEnd/OID service and session integration. Keep this profile intact until a separately tested migration is approved.
 
-## Relationship with the existing Flutter Web target
+### Customer-owned profile — `customer_owned`
 
-Opoint's repository already contains a Flutter Android/Web client. Android sign-in and membership loading are present in that client foundation; browser sign-in remains deliberately blocked until the OEnd/customer-hosted session BFF is complete and tested.
+Each standalone customer company installs its own Opoint and OWeb distribution in infrastructure and data services it controls. Each company owns its host, domain, database, identity configuration, provider accounts, credentials, backups and operating costs. This is an isolated customer installation, not a shared database or tenant pool.
 
-OWeb now has its own repository and initial static shell. Before full browser features are implemented, the team must decide whether OWeb becomes the dedicated browser implementation or whether selected Flutter Web components are reused/extracted. Do not maintain two competing browser workspaces or bypass the existing Opoint session security rules.
+The standalone profile must work without a mandatory OEnd, Otya ID, GitHub, Firebase or Otya-hosted runtime dependency. Customer-local identity/session handling is the default; optional OIDC federation may be configured. Opoint remains responsible for company membership, branches, roles and all business authorization.
 
-## Repository status
+## Browser and session security
 
-This repository was empty at bootstrap. The initial source now establishes a dependency-free, responsive browser-workspace shell, public configuration validation, a static build command and configuration tests. It does not yet implement login, session rotation, live Opoint data, business workflows or the signed Otya distribution installer.
+The intended flow is:
+
+1. The browser opens the customer's or Otya's OWeb host over HTTPS.
+2. Browser JavaScript calls same-origin OWeb routes only.
+3. A server-side BFF validates a host-only Secure, HttpOnly session.
+4. In the existing ecosystem profile, the BFF uses the approved OEnd/OID boundary and private service binding.
+5. In the customer-owned profile, the BFF connects to that customer's Opoint API and local identity/session authority.
+6. Opoint enforces active company membership, branch scope, role and action permissions for every protected operation.
+
+OWeb must never connect directly to the business database or payment providers. It must not store access/refresh tokens in localStorage, IndexedDB or public configuration. No Cloudflare, database, email, SMS or payment-provider credentials belong in browser code.
+
+## Configuration
+
+Edit `oweb.config.js`. It is public presentation/profile metadata only.
+
+Existing Otya ecosystem profile:
+
+```js
+window.OWEB_CONFIG = Object.freeze({
+  deploymentProfile: "otya_ecosystem",
+  productName: "Opoint",
+  tagline: "The Opoint browser workspace."
+});
+```
+
+Customer-owned standalone profile:
+
+```js
+window.OWEB_CONFIG = Object.freeze({
+  deploymentProfile: "customer_owned",
+  productName: "Opoint",
+  tagline: "Your business workspace."
+});
+```
+
+Do not place API tokens, database connection strings, session identifiers, service-account keys or provider secrets in this file. Provider and API routing configuration belongs in the protected server-side BFF/Engine configuration, not the browser bundle.
 
 ## Local development
 
 Requirements: Node.js 22 or newer.
 
 ```sh
+npm run check
 npm test
 npm run build
 python3 -m http.server 4173 -d dist
 ```
 
-Then open `http://localhost:4173`.
+Open `http://localhost:4173`. The current starter is a static workspace shell. It does not deploy infrastructure or make business API requests.
 
-The static build can be served by a customer-controlled host. The build command does not deploy or create cloud resources.
+## Current implementation truth
 
-## Configuration
+The repository currently implements:
+- a responsive Opoint browser-workspace shell;
+- explicit Otya ecosystem and customer-owned deployment profiles;
+- public configuration validation limited to display/profile metadata;
+- strict browser security headers and static package checks;
+- CI syntax, test and build verification.
 
-Edit `oweb.config.js`. It is public website configuration copied into the static package.
+It does **not** yet implement:
+- live Opoint API requests or production business screens;
+- browser sign-in, server-side BFF, session rotation, CSRF/Origin checks, logout or revocation;
+- customer installation/provisioning, signed distribution packages or database migration tooling;
+- the separate Otya operator console or customer Engine management console;
+- Opoint relational database adapters for standalone PostgreSQL.
 
-- `productName`: browser workspace title.
-- `tagline`: public explanatory text.
-- `opointApiBaseUrl`: the public base URL of the matching customer Opoint API. This is not a secret. Configuring it does not mean the endpoint has been contacted or authenticated.
+No credential or payment provider is connected by the static starter. A status label or configured profile is not evidence of a live integration.
 
-Do not add passwords, database credentials, provider secrets, session tokens or service credentials to this file or any browser bundle.
 
-## Next milestones
-
-1. Agree the Opoint browser API version and session/BFF boundary with Opoint and OEnd.
-2. Decide whether to extract/reuse the existing Flutter Web client or make OWeb the canonical browser client.
-3. Implement secure browser login, HttpOnly host-only cookies, CSRF/origin checks, expiry, logout and revocation.
-4. Build OWeb workspace screens against authorized Opoint API endpoints.
-5. Add OWeb distribution metadata, package signatures, customer-host install instructions, staged updates and recovery.
+On GitHub Actions, each successful static build also creates an unsigned preview archive named `oweb-static-preview-<commit-sha>` with seven-day retention. It is a short-lived review artifact, not a signed production release or customer installer.
