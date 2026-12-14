@@ -10,11 +10,11 @@ OWeb is not the public Otya corporate website, a website builder, a separate bus
 
 ## Two supported target profiles
 
-### Existing Otya ecosystem profile
+### Existing Otya ecosystem profile (`otya_ecosystem`)
 
 The current Otya-operated Opoint environment uses the existing Opoint Cloudflare Worker/D1 profile with OEnd/OID identity and gateway integration. OWeb must preserve compatibility with the versioned Opoint API and the host-specific same-origin BFF. Do not rename, re-home or migrate production Workers, databases, domains or identity dependencies as part of the standalone distribution work.
 
-### Customer-owned standalone profile
+### Customer-owned standalone profile (`customer_owned`)
 
 Each standalone customer company installs its own Opoint and OWeb distribution into infrastructure and data services it controls. It owns the domain, host, database, identity issuer, provider accounts, secrets, backups and billing. The standard boundary is one isolated Opoint installation per customer company with that company's branches inside it. There is no shared cross-customer Opoint database.
 

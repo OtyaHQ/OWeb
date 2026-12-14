@@ -29,5 +29,5 @@ test("browser does not store credentials or connect directly to the business dat
   assert.match(readme, /server-side BFF/);
   assert.match(readme, /never connect directly to the business database/i);
   assert.match(architecture, /host-only Secure, HttpOnly/);
-  assert.match(architecture, /CSRF and exact Origin/);
+  assert.match(architecture, /exact Origin and CSRF/);
 });
