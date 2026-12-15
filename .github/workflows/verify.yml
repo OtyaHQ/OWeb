@@ -25,6 +25,8 @@ jobs:
         run: npm run build
       - name: Verify deployment package contents
         run: test -f dist/index.html && test -f dist/oweb.config.js && test -f dist/src/main.js && test -f dist/_headers && test ! -e dist/.well-known/otya-engine.json
+      - name: Validate Cloudflare Worker bundle and service binding configuration
+        run: npx --yes wrangler@4.173.1 deploy --dry-run --config wrangler.toml
       - name: Create unsigned static workspace preview archive
         run: tar -czf oweb-static-preview.tar.gz -C dist .
       - name: Upload unsigned preview artifact
