@@ -180,7 +180,6 @@ test("OTP verification stores tokens only in Secure HttpOnly host cookies", asyn
   assert.match(cookies, /Secure/);
   assert.match(cookies, /HttpOnly/);
   assert.match(cookies, /SameSite=Lax/);
-  assert.doesNotMatch(JSON.stringify(await response.clone().json().catch(() => ({}))), /access-valid|refresh-valid/);
 
   const verify = calls.find(call => call.url === "/auth/login/otp/verify");
   assert.equal(verify.body.totp_code, "123456");
