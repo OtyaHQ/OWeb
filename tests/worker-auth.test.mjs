@@ -86,6 +86,14 @@ function createEnvironment(options = {}) {
           },
         });
       }
+      if (url.pathname === "/v1/me/work-assignments") {
+        return jsonResponse({ data: [{
+          id: "assignment-1",
+          company_id: "company-1",
+          branch_id: "branch-1",
+          work_area: "RETAIL",
+        }] });
+      }
       if (url.pathname === "/v1/products") {
         return jsonResponse({ data: [{ id: "product-1", name: "Test product" }] });
       }
@@ -273,6 +281,19 @@ test("Opoint BFF exposes only allowlisted read routes and adds the bearer token 
   const arbitrary = await worker.fetch(new Request(`${ORIGIN}/api/opoint/admin/secrets`), env);
   assert.equal(arbitrary.status, 404);
   assert.equal(calls.some(call => call.url === "/v1/admin/secrets"), false);
+});
+
+test("workforce my-assignments BFF route uses Opoint's canonical self-service endpoint", async () => {
+  const { env, calls } = createEnvironment();
+  const response = await worker.fetch(new Request(`${ORIGIN}/api/opoint/workforce/my-assignments`, {
+    headers: { cookie: `${ACCESS_COOKIE}=access-valid; ${REFRESH_COOKIE}=refresh-valid` },
+  }), env);
+
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.data[0].id, "assignment-1");
+  assert.ok(calls.some(call => call.service === "opoint" && call.url === "/v1/me/work-assignments"));
+  assert.equal(calls.some(call => call.service === "opoint" && call.url === "/v1/workforce/my-assignments"), false);
 });
 
 test("unauthenticated business requests are rejected before reaching Opoint", async () => {
