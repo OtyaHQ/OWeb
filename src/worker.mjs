@@ -16,7 +16,7 @@ const OPOINT_GET_ROUTES = new Map([
   ["/api/opoint/branches", "/v1/branches"],
   ["/api/opoint/products", "/v1/products"],
   ["/api/opoint/staff", "/v1/staff"],
-  ["/api/opoint/workforce/my-assignments", "/v1/workforce/my-assignments"],
+  ["/api/opoint/workforce/my-assignments", "/v1/me/work-assignments"],
 ]);
 
 function validEmail(value) {
