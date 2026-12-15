@@ -161,6 +161,17 @@ test("invalid Origin and non-JSON bodies are rejected before calling OID", async
   assert.equal(calls.length, 0);
 });
 
+test("oversized JSON bodies are rejected while streaming before contacting OID", async () => {
+  const { env, calls } = createEnvironment();
+  const response = await worker.fetch(
+    post("/api/auth/otp/request", { email: "x".repeat(3_000) }),
+    env,
+  );
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).error, "request_too_large");
+  assert.equal(calls.length, 0);
+});
+
 test("OTP verification stores tokens only in Secure HttpOnly host cookies", async () => {
   const { env, calls } = createEnvironment();
   const response = await worker.fetch(
