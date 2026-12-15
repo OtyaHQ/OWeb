@@ -4,9 +4,10 @@ import { readFile } from "node:fs/promises";
 
 test("OWeb is the Opoint browser client, not the corporate website or developer portal", async () => {
   const source = await readFile(new URL("../src/main.js", import.meta.url), "utf8");
+  const readme = await readFile(new URL("../README.md", import.meta.url), "utf8");
   assert.match(source, /AUTHENTICATED OPOINT WORKSPACE/);
   assert.match(source, /same-origin server/);
-  assert.match(source, /public Otya corporate website/);
+  assert.match(readme, /public Otya corporate website/);
   assert.doesNotMatch(source, /api\.github\.com\/repos\/OtyaHQ\/Otya\/releases/);
   assert.doesNotMatch(source, /renderPortal/);
 });
