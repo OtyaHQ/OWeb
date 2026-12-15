@@ -30,6 +30,18 @@ test("browser does not store credentials or connect directly to the business dat
   assert.match(readme, /same-origin OWeb routes/);
   assert.match(readme, /server-side BFF/);
   assert.match(readme, /never connect directly to the business database/i);
-  assert.match(architecture, /host-only Secure, HttpOnly/);
-  assert.match(architecture, /exact Origin and CSRF protections/);
+  assert.match(architecture, /host-only.*Secure.*HttpOnly/s);
+  assert.match(architecture, /exact same-origin.*Origin/);
+  assert.match(architecture, /browser JavaScript calls same-origin OWeb routes only/);
+});
+
+test("OWeb documentation distinguishes the implemented identity milestone from unfinished business operations", () => {
+  for (const source of [readme, architecture, productDocs]) {
+    assert.match(source, /OTP/);
+    assert.match(source, /HttpOnly/);
+    assert.match(source, /company membership/i);
+    assert.match(source, /not yet|does not yet|still required|not complete/i);
+  }
+  assert.match(productDocs, /read-only Opoint routes/);
+  assert.match(productDocs, /does not issue business writes/);
 });
