@@ -32,7 +32,7 @@ test("browser does not store credentials or connect directly to the business dat
   assert.match(readme, /never connect directly to the business database/i);
   assert.match(architecture, /host-only.*Secure.*HttpOnly/s);
   assert.match(architecture, /exact same-origin.*Origin/);
-  assert.match(architecture, /browser JavaScript calls same-origin OWeb routes only/);
+  assert.match(architecture, /browser JavaScript calls same-origin OWeb routes only/i);
 });
 
 test("OWeb documentation distinguishes the implemented identity milestone from unfinished business operations", () => {
