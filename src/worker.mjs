@@ -5,6 +5,7 @@ import {
   getOtyaSession,
   hasSameOrigin,
   jsonResponse,
+  readBoundedResponseText,
   readCookie,
   readJsonBody,
 } from "./server/otya-session.mjs";
@@ -30,8 +31,10 @@ function responseError(message, status = 400) {
 }
 
 async function readUpstreamJson(response) {
+  const text = await readBoundedResponseText(response, 65_536);
+  if (text === null) return {};
   try {
-    const body = await response.json();
+    const body = JSON.parse(text);
     return body && typeof body === "object" && !Array.isArray(body) ? body : {};
   } catch {
     return {};
@@ -216,12 +219,31 @@ async function proxyOpointGet(request, env, targetPath) {
       },
       signal: AbortSignal.timeout(8_000),
     }));
+    const contentType = upstream.headers.get("content-type") || "";
+    const body = await readBoundedResponseText(upstream, 2 * 1024 * 1024);
+    if (body === null) {
+      return jsonResponse(
+        { ok: false, error: "company_response_too_large_or_invalid" },
+        502,
+        session.session.cookieHeaders,
+      );
+    }
+    if (
+      body.length > 0
+      && !/^application\/(?:[a-z0-9.+-]+\+)?json(?:\s*;|$)/i.test(contentType)
+    ) {
+      return jsonResponse(
+        { ok: false, error: "company_response_invalid_content_type" },
+        502,
+        session.session.cookieHeaders,
+      );
+    }
     const headers = new Headers(session.session.cookieHeaders);
     headers.set("cache-control", "private, no-store, max-age=0");
-    headers.set("content-type", upstream.headers.get("content-type") || "application/json; charset=utf-8");
+    headers.set("content-type", contentType || "application/json; charset=utf-8");
     headers.set("x-content-type-options", "nosniff");
     headers.set("referrer-policy", "same-origin");
-    return new Response(await upstream.text(), { status: upstream.status, headers });
+    return new Response(body, { status: upstream.status, headers });
   } catch {
     return jsonResponse({ ok: false, error: "company_service_unavailable" }, 503, session.session.cookieHeaders);
   }
