@@ -95,6 +95,7 @@ function createEnvironment(options = {}) {
         }] });
       }
       if (url.pathname === "/v1/products") {
+        if (options.opointProductsResponse) return options.opointProductsResponse;
         return jsonResponse({ data: [{ id: "product-1", name: "Test product" }] });
       }
       if (url.pathname === "/v1/branches") {
@@ -294,6 +295,36 @@ test("workforce my-assignments BFF route uses Opoint's canonical self-service en
   assert.equal(body.data[0].id, "assignment-1");
   assert.ok(calls.some(call => call.service === "opoint" && call.url === "/v1/me/work-assignments"));
   assert.equal(calls.some(call => call.service === "opoint" && call.url === "/v1/workforce/my-assignments"), false);
+});
+
+test("Opoint BFF cancels oversized upstream responses before buffering them", async () => {
+  let pulls = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(controller) {
+      pulls += 1;
+      controller.enqueue(new Uint8Array(pulls < 3 ? 1024 * 1024 : 1));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const upstream = new Response(body, {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+  const { env } = createEnvironment({ opointProductsResponse: upstream });
+  const response = await worker.fetch(new Request(`${ORIGIN}/api/opoint/products`, {
+    headers: { cookie: `${ACCESS_COOKIE}=access-valid; ${REFRESH_COOKIE}=refresh-valid` },
+  }), env);
+
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), {
+    ok: false,
+    error: "company_response_too_large_or_invalid",
+  });
+  assert.equal(cancelled, true);
+  assert.ok(pulls <= 3, "BFF must stop reading as soon as the response byte limit is exceeded");
 });
 
 test("unauthenticated business requests are rejected before reaching Opoint", async () => {
