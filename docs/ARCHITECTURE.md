@@ -1,71 +1,86 @@
 # OWeb browser workspace architecture
 
-**Status:** initial static shell only; authentication, the BFF and live Opoint business functions are not implemented.
+**Status:** first authenticated browser/BFF milestone implemented and under review. Full business screens, write workflows, customer-owned identity adapters and production deployment are not complete.
 
 ## Product role
 
-OWeb is the authenticated browser client for Opoint. It is installed alongside an Opoint business application and provides its browser experience on computers and other browser-enabled devices. Opoint remains the business application and authority for identity-to-company membership, branch permissions, inventory, sales, balances, financial journals, provider actions and audit history.
+OWeb is the browser client for Opoint. Opoint remains the system of record and authority for identity-to-company membership, branch permissions, inventory, sales, balances, financial journals, provider actions and audit history. OWeb must not create a second business backend or database.
 
-OWeb is not the public Otya corporate website, a website builder, a separate business backend, a database or a shared multi-customer SaaS. The public Otya corporate website stays on the existing OEnd asset route. OHub remains the public developer and partner documentation surface. A native desktop application is separate from OWeb and Android.
+OWeb is not the public Otya corporate website, a website builder or a shared multi-customer SaaS. The public Otya corporate website stays on the existing OEnd asset route. OHub remains the public developer and partner documentation surface. Native desktop applications are separate deliverables.
 
-## Two supported target profiles
+## Deployment profiles
 
 ### Existing Otya ecosystem profile (`otya_ecosystem`)
 
-The current Otya-operated Opoint environment uses the existing Opoint Cloudflare Worker/D1 profile with OEnd/OID identity and gateway integration. OWeb must preserve compatibility with the versioned Opoint API and the host-specific same-origin BFF. Do not rename, re-home or migrate production Workers, databases, domains or identity dependencies as part of the standalone distribution work.
+The current Otya-operated Opoint environment uses Cloudflare Workers/D1 with OID identity and Opoint business services. The initial OWeb Worker configuration binds privately to the `oid` and `opoint` Workers. It uses Workers service bindings; the browser has no direct OID/Opoint origin.
+
+Do not rename, re-home or migrate production Workers, databases, domains or identity dependencies as part of the OWeb implementation.
 
 ### Customer-owned standalone profile (`customer_owned`)
 
-Each standalone customer company installs its own Opoint and OWeb distribution into infrastructure and data services it controls. It owns the domain, host, database, identity issuer, provider accounts, secrets, backups and billing. The standard boundary is one isolated Opoint installation per customer company with that company's branches inside it. There is no shared cross-customer Opoint database.
+Each standalone customer company installs its own Opoint and OWeb distribution in infrastructure and data services it controls. It owns the host, domain, database, identity issuer, provider accounts, secrets, backups and billing. The standard boundary is one isolated Opoint installation per customer company with that company's branches inside it. There is no shared cross-customer Opoint database.
 
-The customer-owned installation must operate without mandatory OEnd, Otya ID or Otya-hosted services. Customer-local identity/session handling is the default; optional OIDC federation may be configured. The customer-selected, supported business database is the system of record. D1 remains the current ecosystem adapter and one optional future standalone adapter; customer-managed PostgreSQL is the first planned standalone server adapter.
+The current BFF protocol expects an OID-compatible identity service and an Opoint API service. A standalone customer must replace the service names in its private Wrangler deployment configuration with its own identity and Opoint services. A customer-local identity adapter/OIDC federation path, provisioning workflow and installation-specific integration tests are still release gates; selecting `customer_owned` in public display configuration alone does not complete that setup.
 
-OWeb connects only to its associated Opoint API and session boundary. It never connects directly to the business database or shared customer pool.
+## Authentication and session boundary
 
-## Authentication and API boundary
+Browser JavaScript calls same-origin OWeb routes only. The Worker proxies to the private OID and Opoint service bindings.
 
-Browser JavaScript must call same-origin OWeb routes only. It must not call product Workers, database endpoints or payment providers directly.
+The current server routes are:
 
-The intended flow is:
+- `GET /api/session`: validates the OID access token, refreshes it when needed, and obtains the signed-in user's Opoint memberships from `GET /v1/me`.
+- `POST /api/auth/otp/request`: requests an email sign-in code through OID. It uses a generic response to avoid account enumeration.
+- `POST /api/auth/otp/verify`: verifies the email code and optional TOTP or recovery code. Identity tokens are written only to cookies and are not returned to browser JavaScript.
+- `POST /api/logout`: revokes the refresh token through OID before clearing cookies.
+- Allowlisted read-only Opoint routes: `GET /api/opoint/branches`, `/products`, `/staff` and `/workforce/my-assignments`.
 
-1. The browser opens the installation's OWeb URL over HTTPS.
-2. OWeb's server-side BFF validates a host-only Secure, HttpOnly session.
-3. The BFF validates exact Origin and CSRF protections and enforces expiry, rotation, logout and revocation.
-4. For the Otya ecosystem profile, the BFF uses OEnd/OID and the approved private service-binding boundary.
-5. For standalone customer installations, the BFF uses that customer's Opoint API and local identity/session authority.
-6. Opoint verifies active company membership, branch scope and role on every protected read or write.
+The session cookies are host-only `__Host-` cookies with `Secure`, `HttpOnly`, `Path=/` and `SameSite=Lax`. State-changing POST requests require an exact same-origin `Origin`, JSON content type and a small body limit. Temporary identity refresh failures preserve the existing cookies so a transient outage does not sign a user out. Invalid credentials clear them.
 
-Do not store access/refresh tokens, provider secrets, database credentials or service-account keys in localStorage, IndexedDB or public configuration. Provider credentials and database connection details belong in the customer's protected Engine/secret manager or Otya's protected server-side configuration for the ecosystem profile.
+The Worker exposes no arbitrary URL proxy. It does not grant the browser database access or direct access to payment providers. Opoint continues to authorize company membership, branch scope, roles and business operations on every protected request.
 
-## Identity domains
+## Current implementation boundary
 
-Opoint staff identity and company authorization, Otya operator access, customer Engine administration and developer accounts are separate security domains. They must not share browser cookies or privilege by default.
+Implemented in this milestone:
 
-The Otya operator console administers only Otya-owned services. A customer's Engine management console is local or customer-hosted and manages only that customer's installation. Both are separate from the Opoint business workspace. The public corporate website and OHub developer documentation are also separate surfaces.
+- responsive browser-workspace shell and deployment-profile validation;
+- Cloudflare Worker BFF with private OID/Opoint service bindings;
+- email OTP sign-in and optional TOTP/recovery code forwarding;
+- Secure, HttpOnly host-only session cookies;
+- access-token verification and refresh handling;
+- logout with server-side refresh-token revocation;
+- identity and company-membership session response;
+- restricted read-only API routes for branches, products, staff and the user's assignments;
+- mock-service tests for Origin enforcement, token non-exposure, transient refresh behavior, logout and route allowlisting;
+- CI checks for syntax, tests, static assets and a Wrangler Worker dry run.
+
+Not implemented yet:
+
+- complete inventory, sales, finance, reports and workforce screens;
+- business write operations and complete end-to-end user journeys;
+- cross-company and cross-branch denial tests for every read/write workflow;
+- a reviewed refresh-token rotation policy;
+- standalone customer identity/OIDC adapter and isolated customer installation acceptance;
+- signed release packages, upgrade/rollback lifecycle and backup/restore rehearsal;
+- production custom-domain routing and staging rollout.
+
+The authenticated screen currently confirms identity and memberships only. It does not claim to complete business transactions.
 
 ## Current files
 
-- `index.html`: accessible browser-workspace entry point.
-- `oweb.config.js`: public display/deployment-profile metadata only.
-- `src/config.js`: profile and display validation.
-- `src/main.js`: static Opoint workspace shell; no API request yet.
-- `src/styles.css`: responsive layout.
-- `scripts/build.mjs`: deterministic static package builder.
-- `tests/config.test.mjs`: public profile validation.
-- `tests/product-boundary.test.mjs`: deployment/product separation contract.
-- `.github/workflows/verify.yml`: syntax, tests and static build verification.
+- `index.html`: browser workspace entry point.
+- `oweb.config.js`: public display/profile metadata only.
+- `src/config.js`: deployment-profile and display validation.
+- `src/main.js`: sign-in and verified membership UI; same-origin requests only.
+- `src/worker.mjs`: Cloudflare Worker routing and same-origin BFF.
+- `src/server/otya-session.mjs`: cookie, Origin, request-body and OID session logic.
+- `src/styles.css`: responsive layout and sign-in styles.
+- `wrangler.toml`: private OID/Opoint service bindings and static asset binding.
+- `scripts/build.mjs`: deterministic static asset package builder.
+- `tests/worker-auth.test.mjs`: authentication and BFF contract tests.
+- `.github/workflows/verify.yml`: syntax, tests, static build and Wrangler dry-run checks.
 
 ## Release gates
 
-Before OWeb handles live users, implement and verify:
-- versioned Opoint browser API compatibility negotiation;
-- same-origin server-side BFF in both deployment profiles;
-- Secure/HttpOnly host-only cookies and a reviewed SameSite policy;
-- CSRF, exact Origin, expiry, rotation, logout and revocation;
-- Opoint company-membership, branch-scope and role checks on every operation;
-- access-denial and isolation tests for cross-company/cross-branch data;
-- actual business screens and complete user-journey acceptance;
-- signed packages, update lifecycle, compatibility checks and rollback for customer-owned releases;
-- disposable customer-owned end-to-end deployment and backup/restore rehearsal.
+Before OWeb handles live users, complete and verify the business screens and write APIs; branch/company isolation tests; Opoint API compatibility negotiation; customer-owned identity integration; refresh-token rotation policy; accessibility and user-journey tests; signed packages and rollback; and a disposable customer-owned deployment with backup/restore rehearsal.
 
-Passing the static shell checks does not make OWeb a production-ready business workspace.
+A green static or Worker dry-run CI result does not make OWeb a production-ready business workspace. Production custom-domain routing and deployment require separate authorization and validation.

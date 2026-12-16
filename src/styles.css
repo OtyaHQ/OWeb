@@ -261,3 +261,100 @@ h1 {
 .release-status { color: #61728a; font-size: 0.92rem; line-height: 1.6; }
 .release-assets { display: grid; gap: 0.55rem; padding-left: 1.2rem; }
 .release-asset { overflow-wrap: anywhere; }
+
+
+.auth-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 480px;
+  margin-top: 1.5rem;
+}
+
+.auth-label {
+  color: #42536b;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.auth-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #c9d4e2;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #152238;
+  font: inherit;
+}
+
+.auth-input:focus-visible {
+  outline: 3px solid rgba(54, 105, 164, 0.28);
+  border-color: #315f91;
+}
+
+.primary-button, .secondary-button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border: 1px solid #1f4775;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.primary-button {
+  color: #fff;
+  background: #1f4775;
+}
+
+.secondary-button {
+  color: #1f4775;
+  background: transparent;
+}
+
+.primary-button:disabled, .secondary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.error-copy {
+  color: #9c2c2c;
+  line-height: 1.6;
+  font-size: 0.93rem;
+}
+
+.membership-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.membership-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 1rem;
+  border: 1px solid #dfe6f0;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.membership-meta {
+  color: #61728a;
+  font-size: 0.9rem;
+  text-transform: capitalize;
+}
+
+@media (max-width: 560px) {
+  .membership-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

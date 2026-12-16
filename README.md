@@ -74,25 +74,21 @@ npm run build
 python3 -m http.server 4173 -d dist
 ```
 
-Open `http://localhost:4173`. The current starter is a static workspace shell. It does not deploy infrastructure or make business API requests.
+Open `http://localhost:4173`. The static preview serves the UI without its Worker BFF, so sign-in is unavailable on the Python preview server. Use the Wrangler dry run to validate the Worker package; do not enter real credentials into a static preview.
 
 ## Current implementation truth
 
-The repository currently implements:
-- a responsive Opoint browser-workspace shell;
-- explicit Otya ecosystem and customer-owned deployment profiles;
-- public configuration validation limited to display/profile metadata;
-- strict browser security headers and static package checks;
-- CI syntax, test and build verification.
+The first authenticated browser/BFF milestone is implemented on the review branch:
+- responsive workspace shell and deployment-profile validation;
+- Cloudflare Worker with private OID and Opoint service bindings;
+- email OTP with optional TOTP or recovery code;
+- host-only Secure/HttpOnly session cookies, access verification, refresh handling and logout revocation;
+- verified identity and company-membership display;
+- allowlisted read-only BFF routes for branches, products, staff and personal assignments;
+- mock-service security tests and a Wrangler dry-run build check.
 
-It does **not** yet implement:
-- live Opoint API requests or production business screens;
-- browser sign-in, server-side BFF, session rotation, CSRF/Origin checks, logout or revocation;
-- customer installation/provisioning, signed distribution packages or database migration tooling;
-- the separate Otya operator console or customer Engine management console;
-- Opoint relational database adapters for standalone PostgreSQL.
+The current UI confirms identity and memberships only. It does not yet provide complete inventory, sales, finance, reports or workforce operations, and it does not issue business writes.
 
-No credential or payment provider is connected by the static starter. A status label or configured profile is not evidence of a live integration.
-
+Standalone customer installs still need their own OID-compatible identity/OIDC adapter, local service bindings, provisioning and isolation acceptance. Signed packages, upgrade/rollback, backup/restore and production custom-domain routing are also unfinished. No production Worker route or deployment is configured by this code change.
 
 On GitHub Actions, each successful static build also creates an unsigned preview archive named `oweb-static-preview-<commit-sha>` with seven-day retention. It is a short-lived review artifact, not a signed production release or customer installer.
