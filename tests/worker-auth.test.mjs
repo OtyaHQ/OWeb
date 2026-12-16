@@ -308,7 +308,7 @@ test("Opoint BFF cancels oversized upstream responses before buffering them", as
     cancel() {
       cancelled = true;
     },
-  });
+  }, { highWaterMark: 0 });
   const upstream = new Response(body, {
     status: 200,
     headers: { "content-type": "application/json" },
